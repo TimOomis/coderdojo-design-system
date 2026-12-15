@@ -4,14 +4,22 @@ import type { Lang } from '../i18n/ui';
 
 export type Challenge = CollectionEntry<'challenges'>;
 
-/** The language-independent id, e.g. "nl/01-broncode" -> "01-broncode". */
+// Every challenge has its own folder: src/content/challenges/<slug>/{nl,en}.md (+ its scripts).
+// An entry's id is "<slug>/<lang>", e.g. "03-geheime-code/nl".
+
+/** The language-independent id: the folder name, e.g. "03-geheime-code". */
 export function slugOf(entry: Challenge): string {
-  return entry.id.split('/').slice(1).join('/');
+  return entry.id.split('/')[0];
+}
+
+/** Where a challenge's own script is served, e.g. "/js/challenges/03-geheime-code/caesar.js". */
+export function scriptUrl(entry: Challenge, file: string): string {
+  return `/js/challenges/${slugOf(entry)}/${file}`;
 }
 
 /** All challenges in one language, sorted by number. */
 export async function getChallenges(lang: Lang): Promise<Challenge[]> {
-  const all = await getCollection('challenges', (entry) => entry.id.startsWith(`${lang}/`));
+  const all = await getCollection('challenges', (entry) => entry.id.endsWith(`/${lang}`));
   return all.sort((a, b) => a.data.number - b.data.number);
 }
 

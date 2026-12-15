@@ -1,5 +1,5 @@
 /*
- * code013.css v1.0.0
+ * code013.css v1.1.0
  * The design system for CoderDojo Tilburg challenge sites, matching https://code013.nl/.
  * Docs: DESIGN.md in the code013 design-system folder.
  *
@@ -838,7 +838,9 @@ a.challenge-tile:hover {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.answer-form__input {
+/* Text fields: shared by the answer form and widgets */
+.answer-form__input,
+.field__input {
   flex: 1 1 14rem;
   min-width: 0;
   padding: var(--space-2) var(--space-3);
@@ -848,7 +850,8 @@ a.challenge-tile:hover {
   color: var(--color-text);
   background: var(--color-background);
 }
-.answer-form__input:focus-visible {
+.answer-form__input:focus-visible,
+.field__input:focus-visible {
   outline: none;
   border-color: var(--color-focus);
 }
@@ -861,19 +864,96 @@ a.challenge-tile:hover {
 .answer-form__feedback:empty {
   display: none;
 }
-.answer-form.is-correct .answer-form__input {
+.answer-form.is-correct .answer-form__input,
+.widget.is-correct .field__input {
   border-color: var(--color-success);
 }
 .answer-form.is-correct .answer-form__feedback {
   color: var(--color-success-text);
   background: var(--color-success-subtle);
 }
-.answer-form.is-wrong .answer-form__input {
+.answer-form.is-wrong .answer-form__input,
+.widget.is-wrong .field__input {
   border-color: var(--color-danger);
 }
 .answer-form.is-wrong .answer-form__feedback {
   color: var(--color-danger-text);
   background: var(--color-danger-subtle);
+}
+
+/* --- Widget: the "try it yourself" box of an interactive challenge --- */
+.widget {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 2px dashed var(--color-primary-subtle);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-alt);
+}
+.widget__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--size-body);
+  font-weight: 700;
+  color: var(--color-link);
+}
+.widget > :last-child {
+  margin-bottom: 0;
+}
+/* Big monospace text for results, codes and messages */
+.widget__output {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--size-lead);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+.widget__output:empty {
+  display: none;
+}
+.widget.is-correct .widget__output {
+  color: var(--color-success-text);
+  background: var(--color-success-subtle);
+}
+.widget.is-wrong .widget__output {
+  color: var(--color-danger-text);
+  background: var(--color-danger-subtle);
+}
+
+/* --- Fields: a label above an input, slider or select --- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.field__label {
+  font-weight: 700;
+}
+.field__input {
+  flex: none;
+}
+/* A row of fields and buttons next to each other */
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.field-row .field {
+  flex: 1 1 12rem;
+  margin-bottom: 0;
+}
+
+/* --- Range: a slider, e.g. to pick a number --- */
+.range {
+  width: 100%;
+  height: 2rem;
+  /* --color-link is purple in light mode and a lighter purple in dark mode */
+  accent-color: var(--color-link);
+  cursor: pointer;
 }
 
 /* --- Progress: how many challenges are solved --- */

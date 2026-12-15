@@ -4,13 +4,17 @@ This design system is for static websites that extend [code013.nl](https://code0
 
 The reference implementation lives in [`starter/`](starter/). You can see every component at `/styleguide/` when the starter runs (`npm run dev`).
 
+This file is the **spec**. For step-by-step instructions (building pages, adding challenges, interactive widgets), see [`GUIDE.md`](GUIDE.md).
+
 | What | Where |
 | --- | --- |
 | Stylesheet (the only one) | `starter/public/css/code013.css` |
-| Browser JS (theme, answers, tiles) | `starter/public/js/code013.js` |
+| Browser JS (theme, answers, confetti, tiles) | `starter/public/js/code013.js` |
+| Confetti library (canvas-confetti, ISC) | `starter/public/js/vendor/canvas-confetti.js` |
 | Components | `starter/src/components/*.astro` |
 | UI texts NL + EN | `starter/src/i18n/ui.ts` |
-| Challenges | `starter/src/content/challenges/{nl,en}/*.md` |
+| Challenges, one folder each | `starter/src/content/challenges/<nr-name>/{nl.md,en.md,*.js}` |
+| Route that publishes challenge scripts | `starter/src/pages/js/challenges/[challenge]/[file].ts` |
 | Page layout | `starter/src/layouts/BaseLayout.astro` |
 
 ---
@@ -114,7 +118,10 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 | `Progress` | `.progress` | Shows "3 of 10 solved". The JS fills in the count. |
 | `Difficulty` | `.difficulty` | ●○○ easy, ●●○ medium, ●●● hard. |
 | `Hint` | `.hint` | A `<details>` element that works without JS. Order hints from a small nudge to almost the answer. |
-| `AnswerForm` | `.answer-form` + `.is-correct` / `.is-wrong` | Checks the answer in the browser and marks the challenge as solved. See section 5. |
+| `AnswerForm` | `.answer-form` + `.is-correct` / `.is-wrong` | Checks the answer in the browser, marks the challenge as solved, shoots confetti and sends a `code013:solved` event. See section 5. |
+| `Widget` | `.widget`, `.widget__title`, `.widget__output` + `.is-correct` / `.is-wrong` | The dashed "try it yourself" box of an interactive challenge. In challenge Markdown, write its HTML by hand (see GUIDE.md §5). |
+| — | `.field`, `.field__label`, `.field__input`, `.field-row` | A label above a text field, and a row of fields with a button. Used inside widgets. |
+| — | `.range` | A slider in the theme's purple. |
 
 ### Layout helpers
 
@@ -138,7 +145,7 @@ Use the Astro components. The HTML they output is what kids will see in the sour
   ...
   {t('answer.button')}
   ```
-- **Longer texts** go in Markdown, one file per language with the **same file name**, e.g. `challenges/nl/03-cookies.md` and `challenges/en/03-cookies.md`.
+- **Longer texts** go in Markdown, one file per language. Each challenge has its own folder with `nl.md` and `en.md`, e.g. `challenges/07-cookies/nl.md` and `challenges/07-cookies/en.md`.
 - **Pages:** each page has a Dutch route in `src/pages/` and an English route in `src/pages/en/`. Both render the same view from `src/views/`, so there is no duplicated markup.
 - **Language toggle:** it links to the same path in the other language, so every page must exist in both.
 - **Dutch tone:** informal "je/jij", short and encouraging, e.g. "Goed zo!", "Probeer het nog eens!", "Kun jij het vinden?".
@@ -155,8 +162,10 @@ Use the Astro components. The HTML they output is what kids will see in the sour
   - `answerCheck: sha256`: `data-answer` holds a hash, so the answer must be found elsewhere. Make the hash with `npm run hash -- "antwoord"`. Answers are trimmed and lowercased before checking.
 - **Answer per language.** If the answer is a word, translate it and hash each language separately.
 - **Challenge-specific code:**
-  - Inline styles or scripts inside a challenge's Markdown are fine.
-  - Page-level scripts go in `public/js/` and are loaded with `<script is:inline src="/js/…">`, so they are served exactly as written.
+  - Inline styles inside a challenge's Markdown are fine.
+  - A challenge's scripts go in its own folder and are listed in `scripts:`. They are published unchanged at `/js/challenges/<folder>/<file>`.
+  - Challenge scripts are language-neutral: visible texts come from `data-*` attributes in `nl.md` and `en.md`. Only the secret may live in the script.
+  - Other site scripts go in `public/js/` and are loaded with `<script is:inline src="/js/…">`, so they are served exactly as written.
 - **Never put real secrets** (passwords or keys of real systems) in a site. Everything in it is public.
 - **No tracking or accounts.** Progress is kept in `localStorage` only.
 
@@ -164,7 +173,8 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 
 ## 6. Interactivity
 
-- **Default:** plain JS in `public/js/`, loaded with `<script is:inline src>`.
+- **Default:** plain JS. Use the challenge folder for challenge scripts, and `public/js/` for site scripts. Both are served as written.
+- **Widgets:** build interactive parts from `.widget`, `.field`, `.range`, `.button` and `.widget__output`. The example is `03-geheime-code`.
 - **Richer interactivity** (a drag-and-drop puzzle, an editor) can use an Astro island:
   - Set it up with `npx astro add react` (or svelte), then `<MyPuzzle client:visible />`.
   - Islands output bundled JS, so keep them to the parts that really need them, and mention it in the site's README.

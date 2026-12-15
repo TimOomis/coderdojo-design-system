@@ -1,0 +1,20 @@
+---
+// The "try it yourself" box of an interactive challenge.
+// Challenge Markdown can't use Astro components, so there you write the same HTML by hand:
+//   <div class="widget" id="caesar">
+//     <p class="widget__title">Probeer het zelf</p>
+//     ...fields, buttons...
+//     <p class="widget__output" aria-live="polite"></p>
+//   </div>
+// A script in the challenge's folder (listed in `scripts:`) finds the widget by its id.
+interface Props {
+  title: string;
+  id?: string;
+}
+const { title, id } = Astro.props;
+---
+
+<div class="widget" id={id}>
+  <p class="widget__title">{title}</p>
+  <slot />
+</div>

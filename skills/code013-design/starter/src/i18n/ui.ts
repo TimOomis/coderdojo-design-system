@@ -1,6 +1,6 @@
 // All short texts on the site, in Dutch (default) and English.
 // Every key must exist in both languages. Longer texts (challenge stories) live in
-// src/content/challenges/{nl,en}/ instead.
+// src/content/challenges/<nr-name>/{nl,en}.md instead.
 
 export const languages = {
   nl: 'Nederlands',
@@ -96,6 +96,14 @@ export const ui = {
     'sg.hint-1': 'Hints gaan open als je erop klikt, en werken zonder JavaScript.',
     'sg.hint-2': 'Geef meerdere hints: van een klein duwtje tot bijna het antwoord.',
     'sg.answer-try': 'Probeer "test" voor een goed antwoord, of iets anders voor een fout antwoord.',
+    'sg.widgets': 'Widget voor interactieve challenges',
+    'sg.widget.title': 'Probeer het zelf',
+    'sg.widget.name': 'Je naam',
+    'sg.widget.name-placeholder': 'Typ je naam',
+    'sg.widget.range': 'Kies een getal',
+    'sg.widget.button': 'Laat zien',
+    'sg.widget.output': 'Hallo {name}, je koos {number}!',
+    'sg.widget.confetti': 'Confetti!',
   },
   en: {
     'site.name': 'CoderDojo Tilburg Challenges',
@@ -182,6 +190,14 @@ export const ui = {
     'sg.hint-1': 'Hints open when you click them, and work without JavaScript.',
     'sg.hint-2': 'Give several hints: from a small nudge to almost the answer.',
     'sg.answer-try': 'Try "test" for a correct answer, or anything else for a wrong answer.',
+    'sg.widgets': 'Widget for interactive challenges',
+    'sg.widget.title': 'Try it yourself',
+    'sg.widget.name': 'Your name',
+    'sg.widget.name-placeholder': 'Type your name',
+    'sg.widget.range': 'Pick a number',
+    'sg.widget.button': 'Show',
+    'sg.widget.output': 'Hi {name}, you picked {number}!',
+    'sg.widget.confetti': 'Confetti!',
   },
 } as const;
 

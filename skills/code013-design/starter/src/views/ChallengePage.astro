@@ -1,5 +1,7 @@
 ---
-// One challenge: banner, story, hints and answer form.
+// One challenge: banner, story (with an optional widget), answer form and hints.
+// Scripts listed in the challenge's `scripts:` field live in the challenge's own folder
+// and are served unchanged at /js/challenges/<slug>/<file> (see src/pages/js/challenges/).
 // Used by src/pages/[challenge].astro (NL) and src/pages/en/[challenge].astro (EN).
 import { render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
@@ -9,7 +11,7 @@ import Difficulty from '../components/Difficulty.astro';
 import Hint from '../components/Hint.astro';
 import AnswerForm from '../components/AnswerForm.astro';
 import { getLang, useTranslations } from '../i18n/ui';
-import { slugOf, type Challenge } from '../lib/challenges';
+import { slugOf, scriptUrl, type Challenge } from '../lib/challenges';
 
 interface Props {
   entry: Challenge;
@@ -18,7 +20,7 @@ const { entry } = Astro.props;
 const lang = getLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const { Content } = await render(entry);
-const { number, title, summary, difficulty, answer, answerCheck, hints } = entry.data;
+const { number, title, summary, difficulty, answer, answerCheck, hints, scripts } = entry.data;
 ---
 
 <BaseLayout title={`${t('challenge.number')} ${number}: ${title}`} description={summary}>
@@ -44,4 +46,8 @@ const { number, title, summary, difficulty, answer, answerCheck, hints } = entry
       <p><a href={getRelativeLocaleUrl(lang, '')}>{t('challenge.back')}</a></p>
     </div>
   </section>
+
+  <Fragment slot="scripts">
+    {scripts.map((file) => <script is:inline src={scriptUrl(entry, file)}></script>)}
+  </Fragment>
 </BaseLayout>

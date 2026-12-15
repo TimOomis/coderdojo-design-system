@@ -1,5 +1,6 @@
-// Challenges: one Markdown file per challenge per language, with the same file name in
-// src/content/challenges/nl/ and src/content/challenges/en/.
+// Challenges: one folder per challenge, e.g. src/content/challenges/03-geheime-code/, with
+//   nl.md and en.md  the challenge in each language (the folder name is the URL)
+//   *.js             optional scripts for interactive parts, listed in `scripts:`
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
@@ -18,7 +19,13 @@ const challenges = defineCollection({
     answerCheck: z.enum(['plain', 'sha256']).default('sha256'),
     hints: z.array(z.string()).default([]),
     /** Optional: tile is locked before this date (YYYY-MM-DD), advent-calendar style. */
-    opensOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    //    YAML reads 2026-12-24 as a date, so accept a date or text and turn it into "YYYY-MM-DD".
+    opensOn: z.coerce
+      .date()
+      .transform((date) => date.toISOString().slice(0, 10))
+      .optional(),
+    /** Optional: scripts in this challenge's folder to load on its page, e.g. ["caesar.js"]. */
+    scripts: z.array(z.string().regex(/^[\w-]+\.js$/)).default([]),
   }),
 });
 

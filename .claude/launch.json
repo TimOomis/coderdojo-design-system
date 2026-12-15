@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "code013-starter",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "skills/code013-design/starter", "run", "dev"],
+      "port": 4321
+    }
+  ]
+}

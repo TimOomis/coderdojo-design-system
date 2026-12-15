@@ -14,6 +14,7 @@ import Progress from '../components/Progress.astro';
 import Difficulty from '../components/Difficulty.astro';
 import Hint from '../components/Hint.astro';
 import AnswerForm from '../components/AnswerForm.astro';
+import Widget from '../components/Widget.astro';
 import { getLang, useTranslations } from '../i18n/ui';
 
 const t = useTranslations(getLang(Astro.currentLocale));
@@ -152,5 +153,30 @@ const swatches = [
     </div>
   </section>
 
+  <section class="section">
+    <div class="container prose">
+      <h2>{t('sg.widgets')}</h2>
+      <Widget title={t('sg.widget.title')} id="styleguide-widget">
+        <div class="field-row" data-template={t('sg.widget.output')}>
+          <div class="field">
+            <label class="field__label" for="sg-name">{t('sg.widget.name')}</label>
+            <input class="field__input" id="sg-name" type="text" placeholder={t('sg.widget.name-placeholder')} />
+          </div>
+          <div class="field">
+            <label class="field__label" for="sg-number">{t('sg.widget.range')}: <span data-number>5</span></label>
+            <input class="range" id="sg-number" type="range" min="0" max="10" value="5" />
+          </div>
+        </div>
+        <p class="cluster">
+          <button class="button button--primary" type="button" data-show>{t('sg.widget.button')}</button>
+          <button class="button button--outline" type="button" data-confetti>{t('sg.widget.confetti')}</button>
+        </p>
+        <p class="widget__output" aria-live="polite"></p>
+      </Widget>
+    </div>
+  </section>
+
   <CallToAction />
+
+  <script is:inline src="/js/styleguide.js" slot="scripts"></script>
 </BaseLayout>

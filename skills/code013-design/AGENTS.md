@@ -3,6 +3,7 @@
 These are the rules for building **CoderDojo Tilburg (code013) static sites**, mostly programming and "hacking" challenge sites for kids aged 7–17. They extend https://code013.nl/ and must look like it.
 
 - **Full spec:** [`DESIGN.md`](DESIGN.md), next to this file. Read it before you write or change markup or CSS.
+- **How-to guide:** [`GUIDE.md`](GUIDE.md). It covers building pages, adding challenges, interactive widgets, confetti and deploying.
 - **Reference implementation and template:** [`starter/`](starter/), an Astro project.
 
 ## Start a new site
@@ -16,7 +17,7 @@ These are the rules for building **CoderDojo Tilburg (code013) static sites**, m
    ```
 2. Run `npm install` in the new site. It needs Node 22.23.4 or newer.
 3. Set the site name and description in `src/i18n/ui.ts`, for both `nl` and `en`.
-4. Replace the example challenges in `src/content/challenges/{nl,en}/`. Each challenge needs the same file name in both languages.
+4. Replace the example challenges in `src/content/challenges/`. Each challenge is one folder (e.g. `07-cookies/`) with `nl.md`, `en.md` and any scripts it uses.
 5. Run `npm run dev`, then build with `npm run build`. The build also runs the output check.
 
 ## Hard rules
@@ -26,7 +27,7 @@ These are the rules for building **CoderDojo Tilburg (code013) static sites**, m
 - **Styling:** only `public/css/code013.css`, using its tokens and classes. Don't add `<style>` blocks in components, CSS frameworks, web fonts or new colours. A challenge's own Markdown may use inline styles when that is the puzzle.
 - **Components:** build pages from `src/components/` and `src/layouts/BaseLayout.astro`. A new component goes into `code013.css`, `src/components/`, `src/views/StyleguidePage.astro` and `DESIGN.md` **together**.
 - **i18n:** every visible text goes through `src/i18n/ui.ts`, or through per-language Markdown. Every page exists at `/…` (NL) and `/en/…` (EN), and both routes render the same view in `src/views/`.
-- **JS:** site scripts go in `public/js/` and are loaded with `<script is:inline src="/js/…">`. Use islands (`client:*`) only when a challenge needs real interactivity.
+- **JS:** site scripts go in `public/js/` and are loaded with `<script is:inline src="/js/…">`. A challenge's scripts go in its own folder and are listed in its `scripts:` field. Challenge scripts are language-neutral: they read visible texts from `data-*` attributes in `nl.md` and `en.md`, and only the secret may live in the script. Use islands (`client:*`) only when a challenge needs real interactivity.
 - **Readable output:** don't change `compressHTML: false`, the Prettier step or the output check in `package.json`. Kids read the source.
 - **Answers:** use `answerCheck: sha256` with `npm run hash -- "answer"`, unless finding the answer in the source is the challenge (`plain`). Never put real secrets in a site.
 - **Tone:** informal Dutch ("je/jij"), short and encouraging, plus a matching English version.
@@ -34,7 +35,7 @@ These are the rules for building **CoderDojo Tilburg (code013) static sites**, m
 ## Updating an existing site to a newer design system
 
 1. Compare the version comment at the top of the site's `public/css/code013.css` with the version in `starter/`.
-2. Copy over `public/css/code013.css`, `public/js/code013.js` and any changed `src/components/*.astro`.
+2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/vendor/` and any changed `src/components/*.astro`.
 3. Run `npm run build` and check `/styleguide/`.
 
 ## Checklist before you say you're done

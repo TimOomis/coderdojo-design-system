@@ -9,7 +9,8 @@ npm run build      # build to dist/ + tidy HTML + output check
 npm run hash -- "antwoord"   # SHA-256 hash for a challenge answer
 ```
 
-- Challenges: `src/content/challenges/nl/` and `src/content/challenges/en/`. Use the same file name in both.
+- Challenges: one folder each in `src/content/challenges/`, e.g. `03-geheime-code/` with `nl.md`, `en.md` and its scripts.
+- How-to: see `GUIDE.md` in the design-system folder.
 - Texts: `src/i18n/ui.ts`.
 - Every component in one place: `/styleguide/`.
 - To deploy, upload the contents of `dist/` to any static host.

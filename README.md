@@ -5,7 +5,8 @@ The design system for static websites that extend [code013.nl](https://code013.n
 - **Light and dark** themes with code013.nl's purple (`#642580`).
 - **Dutch and English** (`/` and `/en/`), handled at build time.
 - **Astro starter** whose output is readable HTML, because kids read the page source.
-- **Challenge components:** tile grid, hints, answer form and progress bar.
+- **Challenge components:** tile grid, hints, answer form with confetti, progress bar and interactive widgets.
+- **Six example challenges** (view source, CSS, Caesar cipher, login script, console, disabled button), one folder each.
 
 ## Install the skill
 
@@ -35,6 +36,7 @@ Everything is in [`skills/code013-design/`](skills/code013-design/):
 
 | File | What |
 | --- | --- |
+| [`GUIDE.md`](skills/code013-design/GUIDE.md) | How-to: build pages, add (interactive) challenges, confetti, deploy |
 | [`DESIGN.md`](skills/code013-design/DESIGN.md) | Full spec: tokens, components, i18n, challenge rules, accessibility |
 | [`AGENTS.md`](skills/code013-design/AGENTS.md) | Rules and checklist for agents (any tool that reads AGENTS.md) |
 | [`starter/`](skills/code013-design/starter/) | Astro project: the reference site and the template for new sites |
