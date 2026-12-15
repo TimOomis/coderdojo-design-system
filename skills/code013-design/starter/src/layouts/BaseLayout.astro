@@ -1,0 +1,52 @@
+---
+// The frame of every page: <head>, topbar, main content and footer.
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { getLang, useTranslations, links } from '../i18n/ui';
+import { asset, base } from '../lib/paths';
+import { seasons } from '../seasons';
+
+interface Props {
+  /** Page title; the site name is added after it. */
+  title?: string;
+  description?: string;
+}
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const { title, description = t('site.description') } = Astro.props;
+const fullTitle = title ? `${title} | ${t('site.name')}` : t('site.name');
+---
+
+<!doctype html>
+<html lang={lang} data-site-base={base} data-seasons={JSON.stringify(seasons)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={links.favicon} />
+    <!-- Apply the saved light/dark choice before the page is drawn -->
+    <script is:inline>
+      var siteBase = document.documentElement.dataset.siteBase;
+      var themeKey = siteBase === '/' ? 'theme' : siteBase + 'theme';
+      if (localStorage.getItem(themeKey)) {
+        document.documentElement.dataset.theme = localStorage.getItem(themeKey);
+      }
+    </script>
+    <!-- Pick the seasonal theme (Sinterklaas, Christmas, ...) before the page is drawn -->
+    <script is:inline src={asset('js/season.js')}></script>
+    <link rel="stylesheet" href={asset('css/code013.css')} />
+    <slot name="head" />
+  </head>
+  <body>
+    <Topbar />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script is:inline src={asset('js/vendor/canvas-confetti.js')}></script>
+    <script is:inline src={asset('js/code013.js')}></script>
+    <slot name="scripts" />
+  </body>
+</html>

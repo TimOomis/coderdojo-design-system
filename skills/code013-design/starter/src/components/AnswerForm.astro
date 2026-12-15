@@ -1,0 +1,43 @@
+---
+// Text field + button to check a challenge answer. Checked in the browser by /js/code013.js.
+//   check="plain"  -> data-answer holds the answer itself (findable in the source on purpose)
+//   check="sha256" -> data-answer holds a SHA-256 hash (make one with: npm run hash -- "answer")
+import { getLang, useTranslations } from '../i18n/ui';
+
+const t = useTranslations(getLang(Astro.currentLocale));
+
+interface Props {
+  /** Challenge id, the same in every language, e.g. "01-voorbeeld". */
+  challenge: string;
+  answer: string;
+  check?: 'plain' | 'sha256';
+}
+const { challenge, answer, check = 'sha256' } = Astro.props;
+const inputId = `answer-${challenge}`;
+---
+
+<form
+  class="answer-form"
+  data-answer-form
+  data-challenge={challenge}
+  data-check={check}
+  data-answer={answer}
+  data-correct-text={t('answer.correct')}
+  data-wrong-text={t('answer.wrong')}
+>
+  <label class="answer-form__label" for={inputId}>{t('answer.label')}</label>
+  <div class="answer-form__row">
+    <input
+      class="answer-form__input"
+      id={inputId}
+      name="answer"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder={t('answer.placeholder')}
+      required
+    />
+    <button class="button button--primary" type="submit">{t('answer.button')}</button>
+  </div>
+  <p class="answer-form__feedback" data-feedback role="status" aria-live="polite"></p>
+</form>

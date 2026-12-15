@@ -1,0 +1,1346 @@
+/*
+ * code013.css v1.3.0
+ * The design system for CoderDojo Tilburg challenge sites, matching https://code013.nl/.
+ * Docs: DESIGN.md in the code013 design-system folder.
+ *
+ * Sections:
+ *   1. Tokens (light)      5. Page parts       9.  Challenge components
+ *   2. Tokens (dark)       6. Buttons & labels 10. Seasons (Sinterklaas, Christmas, ...)
+ *   3. Reset & base        7. Cards & boxes    11. Utilities
+ *   4. Layout              8. Toggles & menu
+ *
+ * Rule: components only use the tokens (var(--...)), never literal colours.
+ */
+
+/* ========================================================================
+   1. Tokens (light theme, the default)
+   ======================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Brand: CoderDojo Tilburg purple */
+  --color-primary: #642580;
+  --color-primary-hover: #501e66;
+  --color-primary-subtle: #e0d3e6;
+  --color-primary-strong: #280f33;
+  --color-on-primary: #ffffff;
+  --color-on-primary-muted: rgba(255, 255, 255, 0.6);
+
+  /* Text and surfaces */
+  --color-text: #212529;
+  --color-text-muted: #6c757d;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8f9fa;
+  --color-border: #dee2e6;
+  --color-link: #642580;
+  --color-link-hover: #501e66;
+  --color-focus: #642580;
+  --color-code-background: #f3edf6;
+  --color-code-text: #501e66;
+  --color-footer-background: #212529;
+  --color-footer-text: #ffffff;
+
+  /* Status colours (text on top of the -subtle background) */
+  --color-success: #198754;
+  --color-success-subtle: #d1e7dd;
+  --color-success-text: #0a3622;
+  --color-warning: #ffc107;
+  --color-warning-subtle: #fff3cd;
+  --color-warning-text: #664d03;
+  --color-danger: #dc3545;
+  --color-danger-subtle: #f8d7da;
+  --color-danger-text: #58151c;
+  --color-tip: #642580;
+  --color-tip-subtle: #f3edf6;
+  --color-tip-text: #280f33;
+
+  /* Accents: the banner, buttons, labels, tiles and widgets.
+     Purple by default; a season (section 10) swaps them. The topbar and footer always stay purple. */
+  --color-accent: var(--color-primary);
+  --color-accent-hover: var(--color-primary-hover);
+  --color-on-accent: var(--color-on-primary);
+  --color-accent-subtle: var(--color-primary-subtle);
+  --color-accent-2: var(--color-primary-subtle);
+  --color-banner: var(--color-primary);
+  --color-banner-text: var(--color-on-primary);
+  --color-banner-text-muted: var(--color-on-primary-muted);
+
+  /* Challenge tiles (every second tile uses the -alt colours, which only differ in a season) */
+  --color-tile: var(--color-primary);
+  --color-tile-text: var(--color-on-primary);
+  --color-tile-alt: var(--color-primary);
+  --color-tile-alt-text: var(--color-on-primary);
+  --color-tile-solved: #198754;
+  --color-tile-solved-text: #ffffff;
+  --color-tile-locked: #e9ecef;
+  --color-tile-locked-text: #5c636a;
+
+  /* Fonts: the system font stack, the same as code013.nl */
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
+    "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Font sizes (rem; 1rem = 16px) */
+  --size-small: 0.875rem;  /* 14px */
+  --size-label: 0.75rem;   /* 12px */
+  --size-body: 1rem;       /* 16px */
+  --size-lead: 1.25rem;    /* 20px */
+  --size-h4: 1.25rem;      /* 20px, card titles */
+  --size-h3: 1.5rem;       /* 24px */
+  --size-h2: clamp(1.75rem, 1.3rem + 1.5vw, 2.125rem);  /* up to ~34px */
+  --size-h1: clamp(2.25rem, 1.6rem + 2.2vw, 2.75rem);   /* up to ~44px */
+  --line-height: 1.5;
+  --line-height-heading: 1.2;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 1rem;     /* 16px */
+  --space-4: 1.5rem;   /* 24px */
+  --space-5: 3rem;     /* 48px */
+  --space-6: 4.5rem;   /* 72px */
+
+  /* Shape */
+  --radius: 6px;
+  --radius-large: 8px;
+  --radius-pill: 50rem;
+  --shadow-card: 0 8px 16px rgba(0, 0, 0, 0.15);
+  --shadow-card-hover: 0 12px 24px rgba(0, 0, 0, 0.2);
+  --card-border: 0 solid transparent;
+
+  /* Layout */
+  --container-width: 960px;
+  --topbar-height: 4.5rem;
+
+  /* Show/hide helpers for things that differ per theme (e.g. the sun/moon icon) */
+  --display-in-light: inline-block;
+  --display-in-dark: none;
+}
+
+/* ========================================================================
+   2. Tokens (dark theme)
+   Used when the OS asks for dark mode (unless the visitor picked light),
+   or when the visitor picked dark with the theme toggle.
+   The purple bands keep #642580 so the brand looks the same.
+   ======================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-primary-subtle: #3a2347;
+    --color-primary-strong: #e8d9f0;
+    --color-text: #e6e1ea;
+    --color-text-muted: #a59cad;
+    --color-background: #16131a;
+    --color-surface: #211c27;
+    --color-surface-alt: #1c1821;
+    --color-border: #3a3342;
+    --color-link: #c39be0;
+    --color-link-hover: #dcc2ee;
+    --color-focus: #c39be0;
+    --color-code-background: #2a2231;
+    --color-code-text: #dcc2ee;
+    --color-footer-background: #0e0c10;
+    --color-success-subtle: #12301f;
+    --color-success-text: #a3d9b9;
+    --color-warning-subtle: #332701;
+    --color-warning-text: #ffda6a;
+    --color-danger-subtle: #3a1216;
+    --color-danger-text: #f1aeb5;
+    --color-tip: #c39be0;
+    --color-tip-subtle: #2a2231;
+    --color-tip-text: #e8d9f0;
+    --color-tile-locked: #2a2530;
+    --color-tile-locked-text: #a59cad;
+    --shadow-card: none;
+    --shadow-card-hover: 0 0 0 1px #c39be0;
+    --card-border: 1px solid #3a3342;
+    --display-in-light: none;
+    --display-in-dark: inline-block;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary-subtle: #3a2347;
+  --color-primary-strong: #e8d9f0;
+  --color-text: #e6e1ea;
+  --color-text-muted: #a59cad;
+  --color-background: #16131a;
+  --color-surface: #211c27;
+  --color-surface-alt: #1c1821;
+  --color-border: #3a3342;
+  --color-link: #c39be0;
+  --color-link-hover: #dcc2ee;
+  --color-focus: #c39be0;
+  --color-code-background: #2a2231;
+  --color-code-text: #dcc2ee;
+  --color-footer-background: #0e0c10;
+  --color-success-subtle: #12301f;
+  --color-success-text: #a3d9b9;
+  --color-warning-subtle: #332701;
+  --color-warning-text: #ffda6a;
+  --color-danger-subtle: #3a1216;
+  --color-danger-text: #f1aeb5;
+  --color-tip: #c39be0;
+  --color-tip-subtle: #2a2231;
+  --color-tip-text: #e8d9f0;
+  --color-tile-locked: #2a2530;
+  --color-tile-locked-text: #a59cad;
+  --shadow-card: none;
+  --shadow-card-hover: 0 0 0 1px #c39be0;
+  --card-border: 1px solid #3a3342;
+  --display-in-light: none;
+  --display-in-dark: inline-block;
+}
+
+/* ========================================================================
+   3. Reset & base
+   ======================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--topbar-height);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  line-height: var(--line-height-heading);
+}
+h1 { font-size: var(--size-h1); }
+h2 { font-size: var(--size-h2); }
+h3 { font-size: var(--size-h3); }
+h4 { font-size: var(--size-h4); }
+
+p,
+ul,
+ol {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--color-link);
+}
+a:hover {
+  color: var(--color-link-hover);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius);
+  color: var(--color-code-text);
+  background: var(--color-code-background);
+}
+pre {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--color-code-background);
+}
+pre code {
+  padding: 0;
+  background: none;
+}
+kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--color-surface-alt);
+}
+
+hr {
+  margin: var(--space-5) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Text that is only there for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ========================================================================
+   4. Layout
+   ======================================================================== */
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+@media (min-width: 768px) {
+  .container {
+    padding: 0 var(--space-5);
+  }
+}
+
+/* A block of content with space above it */
+.section {
+  padding-top: var(--space-5);
+}
+.section--centered {
+  text-align: center;
+}
+.section__intro {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+/* Responsive grid: as many columns of at least 16rem as fit */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+/* Readable text column for longer texts (challenge stories, info pages).
+   Limits the width of each child, so the text stays left-aligned with the banner. */
+.prose > * {
+  max-width: 42rem;
+}
+.prose img {
+  border-radius: var(--radius);
+}
+
+/* ========================================================================
+   5. Page parts: topbar, banner, footer
+   ======================================================================== */
+
+/* --- Topbar: the purple navigation bar at the top --- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.topbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: var(--topbar-height);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-on-primary);
+  font-size: var(--size-lead);
+  font-weight: 700;
+  text-decoration: none;
+}
+.topbar__brand img {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+.topbar__brand:hover {
+  color: var(--color-on-primary);
+}
+.topbar__nav {
+  margin-left: auto;
+}
+.topbar__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.topbar__links a {
+  display: block;
+  padding: var(--space-2) 0;
+  color: var(--color-on-primary-muted);
+  text-decoration: none;
+}
+.topbar__links a:hover,
+.topbar__links a[aria-current="page"] {
+  color: var(--color-on-primary);
+}
+.topbar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.topbar :focus-visible {
+  outline-color: var(--color-on-primary);
+}
+@media (max-width: 575px) {
+  .topbar {
+    position: static;
+  }
+  .topbar__nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+  .topbar__tools {
+    margin-left: auto;
+  }
+}
+
+/* --- Banner: the big purple block at the top of a page --- */
+.banner {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-5) 0;
+  color: var(--color-banner-text);
+  background-color: var(--color-banner);
+  /* A season can add a pattern (e.g. snow) */
+  background-image: var(--season-pattern, none);
+  background-size: var(--season-pattern-size, auto);
+}
+.banner > .container {
+  position: relative;
+  z-index: 1;
+}
+/* Season decoration: a big emoji in the corner and a stripe along the bottom.
+   Both are empty unless a season is active (section 10). */
+.banner::after {
+  content: var(--season-decoration, none);
+  content: var(--season-decoration, none) / "";
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-2);
+  font-size: clamp(3.5rem, 2rem + 6vw, 7rem);
+  line-height: 1;
+  opacity: 0.35;
+  pointer-events: none;
+}
+@media (min-width: 992px) {
+  .banner::after {
+    opacity: 0.9;
+  }
+  .banner:has(.banner__inner--with-aside)::after {
+    opacity: 0.35;
+  }
+}
+/* A smaller banner, e.g. inside a card */
+.banner--small {
+  padding: var(--space-4) 0;
+}
+.banner--small .banner__title {
+  font-size: var(--size-h3);
+}
+.banner--small .banner__lead {
+  margin-bottom: 0;
+  font-size: var(--size-body);
+}
+.banner.banner--small::after {
+  font-size: 3.5rem;
+  opacity: 0.6;
+}
+.banner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.5rem;
+  background: var(--season-stripe, none);
+  pointer-events: none;
+}
+.banner__inner {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+}
+@media (min-width: 992px) {
+  .banner__inner--with-aside {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+.banner__title {
+  color: var(--color-banner-text);
+}
+.banner__lead {
+  margin-bottom: var(--space-4);
+  font-size: var(--size-lead);
+  color: var(--color-banner-text-muted);
+}
+.banner__lead a {
+  color: var(--color-banner-text);
+}
+.banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* --- Footer: the dark strip at the bottom --- */
+.footer {
+  margin-top: var(--space-5);
+  padding: var(--space-4) 0;
+  background: var(--color-footer-background);
+  color: var(--color-footer-text);
+  font-size: var(--size-small);
+}
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.footer p {
+  margin: 0;
+}
+.footer a {
+  color: var(--color-footer-text);
+}
+
+/* ========================================================================
+   6. Buttons & labels
+   ======================================================================== */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 600;
+  line-height: var(--line-height);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.button--large {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--size-lead);
+}
+
+/* White pill on purple, as on code013.nl ("Aanmelden") */
+.button--light {
+  color: #000000;
+  background: #f8f9fa;
+  border-color: #f8f9fa;
+}
+.button--light:hover {
+  color: #000000;
+  background: #d3d4d5;
+  border-color: #c6c7c8;
+}
+
+/* Purple pill (or the season's accent), for use on a normal page background */
+.button--primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.button--primary:hover {
+  color: var(--color-on-accent);
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* Outlined pill, for less important actions */
+.button--outline {
+  color: var(--color-link);
+  background: transparent;
+  border-color: currentColor;
+}
+.button--outline:hover {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Small purple pill with a short word, e.g. "Edities" or "Nieuw" */
+.label {
+  display: inline-block;
+  padding: 0.35em 0.65em;
+  border-radius: var(--radius-pill);
+  font-size: var(--size-label);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-on-accent);
+  background: var(--color-accent) linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+}
+
+/* ========================================================================
+   7. Cards & boxes
+   ======================================================================== */
+
+/* --- Card: image on top, label, title, text, small footer --- */
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: var(--card-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.card__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.card__body {
+  flex: 1;
+  padding: var(--space-4);
+}
+.card__body .label {
+  margin-bottom: var(--space-2);
+}
+.card__title {
+  margin-bottom: var(--space-3);
+  font-size: var(--size-h4);
+}
+.card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+/* Makes the whole card clickable through the title link */
+.card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.card:has(.card__title a) {
+  position: relative;
+  transition: box-shadow 0.15s;
+}
+.card:has(.card__title a):hover {
+  box-shadow: var(--shadow-card-hover);
+}
+.card__text {
+  margin: 0;
+}
+.card__footer {
+  padding: 0 var(--space-4) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--size-small);
+}
+
+/* --- Call-to-action: purple box with a short text and a button --- */
+.call-to-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  text-align: center;
+  color: var(--color-on-accent);
+  background: var(--color-accent) linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+}
+@media (min-width: 576px) {
+  .call-to-action {
+    padding: var(--space-5);
+  }
+}
+@media (min-width: 1200px) {
+  .call-to-action {
+    flex-direction: row;
+    text-align: left;
+  }
+}
+.call-to-action__title {
+  margin: 0;
+  font-size: var(--size-h3);
+  font-weight: 700;
+}
+.call-to-action__text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* --- Notice: a coloured box for tips, success, warnings and errors --- */
+.notice {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-tip);
+  border-radius: var(--radius);
+  color: var(--color-tip-text);
+  background: var(--color-tip-subtle);
+}
+.notice > :last-child {
+  margin-bottom: 0;
+}
+.notice__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--size-body);
+  font-weight: 700;
+}
+.notice--success {
+  border-color: var(--color-success);
+  color: var(--color-success-text);
+  background: var(--color-success-subtle);
+}
+.notice--warning {
+  border-color: var(--color-warning);
+  color: var(--color-warning-text);
+  background: var(--color-warning-subtle);
+}
+.notice--danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger-text);
+  background: var(--color-danger-subtle);
+}
+.notice a {
+  color: inherit;
+}
+
+/* ========================================================================
+   8. Toggles & menu (theme, season and language, in the topbar)
+   ======================================================================== */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-on-primary-muted);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--color-on-primary);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.toggle:hover {
+  color: var(--color-on-primary);
+  background: rgba(255, 255, 255, 0.12);
+}
+.toggle svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.show-in-light {
+  display: var(--display-in-light);
+}
+/* --- Menu: a small list that opens under a toggle (e.g. the season picker) --- */
+.menu {
+  position: relative;
+}
+.menu > summary {
+  list-style: none;
+}
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+.menu__list {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 20;
+  min-width: 14rem;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  border: var(--card-border);
+  border-radius: var(--radius-large);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.menu__title {
+  margin: 0;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  font-size: var(--size-small);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.menu__item:hover {
+  background: var(--color-surface-alt);
+}
+.menu__item[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--color-link);
+}
+.menu__item[aria-pressed="true"]::after {
+  content: "✓";
+  content: "✓" / "";
+  margin-left: auto;
+}
+.topbar .menu__list :focus-visible {
+  outline-color: var(--color-focus);
+}
+/* A coloured dot in front of a menu item; data-season on it shows that season's colour */
+.menu__swatch {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.menu__swatch--standard {
+  background: var(--color-primary);
+}
+.menu__swatch--auto {
+  border: 2px dashed currentColor;
+  background: none;
+}
+.show-in-dark {
+  display: var(--display-in-dark);
+}
+
+/* ========================================================================
+   9. Challenge components
+   ======================================================================== */
+
+/* --- Challenge grid: numbered tiles, like an advent calendar --- */
+.challenge-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.challenge-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1;
+  padding: var(--space-3);
+  border-radius: var(--radius-large);
+  /* The state classes below only change these two */
+  --tile-background: var(--color-tile);
+  --tile-text: var(--color-tile-text);
+  color: var(--tile-text);
+  background: var(--tile-background) linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+a.challenge-tile:hover {
+  color: var(--tile-text);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+/* Every second tile: the same colour, unless a season sets a second colour.
+   :where() keeps this weak, so the solved state below still wins. */
+:where(.challenge-grid > li:nth-child(even)) > .challenge-tile {
+  --tile-background: var(--color-tile-alt);
+  --tile-text: var(--color-tile-alt-text);
+}
+.challenge-tile__number {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.challenge-tile__title {
+  font-weight: 600;
+  line-height: var(--line-height-heading);
+}
+.challenge-tile__status {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  font-size: var(--size-label);
+  font-weight: 800;
+}
+.challenge-tile--solved {
+  --tile-background: var(--color-tile-solved);
+  --tile-text: var(--color-tile-solved-text);
+}
+/* A big check mark, so a solved tile stands out in every season (e.g. green Christmas tiles) */
+.challenge-tile--solved::after {
+  content: "✓";
+  content: "✓" / "";
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.6;
+}
+.challenge-tile--locked {
+  color: var(--color-tile-locked-text);
+  background: var(--color-tile-locked);
+  box-shadow: none;
+  pointer-events: none;
+}
+/* The status texts: only the one that matches the tile's state is shown */
+.challenge-tile [data-status] {
+  display: none;
+}
+.challenge-tile--open [data-status="open"],
+.challenge-tile--solved [data-status="solved"],
+.challenge-tile--locked [data-status="locked"] {
+  display: inline;
+}
+
+/* --- Challenge nav: previous / all challenges / next, under a challenge --- */
+.challenge-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.challenge-nav__overview {
+  align-self: center;
+  font-weight: 600;
+}
+.challenge-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-large);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.challenge-nav__link--next {
+  text-align: right;
+}
+.challenge-nav__link:hover {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+.challenge-nav__direction {
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.challenge-nav__title {
+  font-weight: 700;
+}
+/* After solving: the next challenge lights up */
+.challenge-nav__link--ready,
+.challenge-nav__link--ready:hover {
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.challenge-nav__link--ready .challenge-nav__direction {
+  color: inherit;
+}
+.challenge-nav__locked {
+  display: none;
+  font-size: var(--size-small);
+  font-weight: 700;
+}
+.challenge-nav__link--locked {
+  color: var(--color-tile-locked-text);
+  background: var(--color-tile-locked);
+  border-color: var(--color-tile-locked);
+  pointer-events: none;
+}
+.challenge-nav__link--locked .challenge-nav__locked {
+  display: block;
+}
+@media (max-width: 575px) {
+  .challenge-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .challenge-nav__overview {
+    grid-column: 1 / -1;
+    order: 3;
+    text-align: center;
+  }
+}
+
+/* --- Difficulty: 1 to 3 filled dots plus a word --- */
+.difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.difficulty__dots {
+  letter-spacing: 0.15em;
+  color: var(--color-link);
+}
+
+/* --- Hint: click to open, built on <details> --- */
+.hint {
+  margin: 0 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-alt);
+}
+.hint > summary {
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  cursor: pointer;
+}
+.hint[open] > summary {
+  border-bottom: 1px solid var(--color-border);
+}
+.hint__body {
+  padding: var(--space-3);
+}
+.hint__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* --- Answer form: one text field, a button and a feedback line --- */
+.answer-form {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: var(--card-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.answer-form__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+.answer-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* Text fields: shared by the answer form and widgets */
+.answer-form__input,
+.field__input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+.answer-form__input:focus-visible,
+.field__input:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
+}
+.answer-form__feedback {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.answer-form__feedback:empty {
+  display: none;
+}
+.answer-form.is-correct .answer-form__input,
+.widget.is-correct .field__input {
+  border-color: var(--color-success);
+}
+.answer-form.is-correct .answer-form__feedback {
+  color: var(--color-success-text);
+  background: var(--color-success-subtle);
+}
+.answer-form.is-wrong .answer-form__input,
+.widget.is-wrong .field__input {
+  border-color: var(--color-danger);
+}
+.answer-form.is-wrong .answer-form__feedback {
+  color: var(--color-danger-text);
+  background: var(--color-danger-subtle);
+}
+
+/* --- Widget: the "try it yourself" box of an interactive challenge --- */
+.widget {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 2px dashed var(--color-accent-subtle);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-alt);
+}
+.widget__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--size-body);
+  font-weight: 700;
+  color: var(--color-link);
+}
+.widget > :last-child {
+  margin-bottom: 0;
+}
+/* Big monospace text for results, codes and messages */
+.widget__output {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--size-lead);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+.widget__output:empty {
+  display: none;
+}
+.widget.is-correct .widget__output {
+  color: var(--color-success-text);
+  background: var(--color-success-subtle);
+}
+.widget.is-wrong .widget__output {
+  color: var(--color-danger-text);
+  background: var(--color-danger-subtle);
+}
+
+/* --- Fields: a label above an input, slider or select --- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.field__label {
+  font-weight: 700;
+}
+.field__input {
+  flex: none;
+}
+/* A row of fields and buttons next to each other */
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.field-row .field {
+  flex: 1 1 12rem;
+  margin-bottom: 0;
+}
+
+/* --- Range: a slider, e.g. to pick a number --- */
+.range {
+  width: 100%;
+  height: 2rem;
+  /* --color-link is purple in light mode and a lighter purple in dark mode */
+  accent-color: var(--color-link);
+  cursor: pointer;
+}
+
+/* --- Progress: how many challenges are solved --- */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+}
+.progress progress {
+  flex: 1;
+  height: 0.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  accent-color: var(--color-success);
+  background: var(--color-tile-locked);
+}
+.progress progress::-webkit-progress-bar {
+  background: var(--color-tile-locked);
+}
+.progress progress::-webkit-progress-value {
+  background: var(--color-success);
+}
+.progress progress::-moz-progress-bar {
+  background: var(--color-success);
+}
+
+/* ========================================================================
+   10. Seasons
+   <html data-season="..."> is set by /js/season.js (by date, or the visitor's
+   choice in the palette menu). A season only swaps the accent tokens and adds a
+   decoration; the topbar, footer, links and text keep the code013 colours.
+   The selectors also work on any element, so the style guide can preview a season.
+   White text on --color-accent, --color-banner and the tiles stays at 4.5:1 or more.
+   ======================================================================== */
+[data-season="sinterklaas"] {
+  --color-accent: #b3122e;
+  --color-accent-hover: #8f0e25;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #e8a3af;
+  --color-accent-2: #f2c230;
+  --color-banner: #b3122e;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #b3122e;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #f2c230;
+  --color-tile-alt-text: #3d2a00;
+  --season-decoration: "🎁";
+  --season-stripe: repeating-linear-gradient(90deg, #f2c230 0 1.5rem, #b3122e 1.5rem 3rem);
+}
+[data-season="kerst"] {
+  --color-accent: #1e6b3a;
+  --color-accent-hover: #16522c;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #9cc9ab;
+  --color-accent-2: #b3122e;
+  --color-banner: #1e6b3a;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #1e6b3a;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #b3122e;
+  --color-tile-alt-text: #ffffff;
+  --season-decoration: "🎄";
+  --season-stripe: repeating-linear-gradient(90deg, #b3122e 0 1.5rem, #ffffff 1.5rem 3rem);
+  /* Falling snow: two layers of small white dots */
+  --season-pattern: radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 70%, rgba(255, 255, 255, 0.3) 0 1.5px, transparent 2.5px);
+  --season-pattern-size: 7rem 7rem, 4.5rem 4.5rem;
+}
+[data-season="carnaval"] {
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #f0b48f;
+  --color-accent-2: #1f7a3a;
+  --color-banner: #c2410c;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #c2410c;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #1f7a3a;
+  --color-tile-alt-text: #ffffff;
+  --season-decoration: "🎭";
+  --season-stripe: repeating-linear-gradient(135deg, #1f7a3a 0 1rem, #ffffff 1rem 2rem, #c2410c 2rem 3rem);
+}
+[data-season="koningsdag"] {
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #f0b48f;
+  --color-accent-2: #1e4b9c;
+  --color-banner: #c2410c;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #c2410c;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #9a3412;
+  --color-tile-alt-text: #ffffff;
+  --season-decoration: "👑";
+  /* The Dutch flag */
+  --season-stripe: linear-gradient(#ae1c28 0 33%, #ffffff 33% 67%, #21468b 67%);
+}
+/* In dark mode the dashed widget border would glow too much with the light tints */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-season],
+  :root:not([data-theme="light"]) [data-season] {
+    --color-accent-subtle: color-mix(in srgb, var(--color-accent) 55%, var(--color-background));
+  }
+}
+:root[data-theme="dark"][data-season],
+:root[data-theme="dark"] [data-season] {
+  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 55%, var(--color-background));
+}
+
+/* ========================================================================
+   11. Utilities (keep this list short)
+   ======================================================================== */
+.text-muted {
+  color: var(--color-text-muted);
+}
+.text-center {
+  text-align: center;
+}
+/* Vertical spacing between children */
+.stack > * + * {
+  margin-top: var(--space-3);
+}
+/* Items in a row that wrap, e.g. a few buttons */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

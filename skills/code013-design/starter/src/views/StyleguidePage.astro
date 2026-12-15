@@ -1,0 +1,224 @@
+---
+// Living style guide: every component of the code013 design system on one page.
+// Keep it in sync with DESIGN.md. Not linked from the menu; open /styleguide/ directly.
+// All texts come from the "sg.*" keys in src/i18n/ui.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Banner from '../components/Banner.astro';
+import Button from '../components/Button.astro';
+import Label from '../components/Label.astro';
+import Card from '../components/Card.astro';
+import Notice from '../components/Notice.astro';
+import CallToAction from '../components/CallToAction.astro';
+import ChallengeTile from '../components/ChallengeTile.astro';
+import Progress from '../components/Progress.astro';
+import Difficulty from '../components/Difficulty.astro';
+import Hint from '../components/Hint.astro';
+import AnswerForm from '../components/AnswerForm.astro';
+import Widget from '../components/Widget.astro';
+import ChallengeNav from '../components/ChallengeNav.astro';
+import { getLang, useTranslations, type UiKey } from '../i18n/ui';
+import { seasons } from '../seasons';
+import { asset } from '../lib/paths';
+
+const t = useTranslations(getLang(Astro.currentLocale));
+
+// Token names are code, so they are not translated.
+const swatches = [
+  ['primary', '--color-primary'],
+  ['primary-hover', '--color-primary-hover'],
+  ['primary-subtle', '--color-primary-subtle'],
+  ['text', '--color-text'],
+  ['text-muted', '--color-text-muted'],
+  ['background', '--color-background'],
+  ['surface-alt', '--color-surface-alt'],
+  ['border', '--color-border'],
+  ['link', '--color-link'],
+  ['success', '--color-success'],
+  ['warning', '--color-warning'],
+  ['danger', '--color-danger'],
+];
+---
+
+<BaseLayout title={t('sg.title')}>
+  <meta slot="head" name="robots" content="noindex" />
+
+  <Banner title={t('sg.title')} lead={t('sg.lead')}>
+    <Button href="#" variant="light">{t('sg.button-light')}</Button>
+    <Button href="#" variant="light" size="large">{t('sg.button-large')}</Button>
+    <Card slot="aside" title={t('sg.banner-card.title')} label={t('sg.label-2')} footer={t('sg.date')}>
+      {t('sg.banner-card.text')}
+    </Card>
+  </Banner>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('sg.colours')}</h2>
+      <div class="grid">
+        {
+          swatches.map(([name, token]) => (
+            <div class="card">
+              <div style={`height: 4rem; background: var(${token})`} />
+              <div class="card__footer" style="padding-top: var(--space-3)">
+                <strong>{name}</strong><br /><code>{token}</code>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h1>{t('sg.heading')} 1</h1>
+      <h2>{t('sg.heading')} 2</h2>
+      <h3>{t('sg.heading')} 3</h3>
+      <h4>{t('sg.heading')} 4</h4>
+      <p>
+        {t('sg.body')} <a href="#">{t('sg.body.link')}</a>, <code>{t('sg.body.code')}</code>
+        {t('sg.body.and')} <kbd>Ctrl</kbd> + <kbd>U</kbd>.
+      </p>
+      <p class="text-muted">{t('sg.muted')}</p>
+      <pre><code>{`<p>${t('sg.hello')}</p>`}</code></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('sg.buttons')}</h2>
+      <p class="cluster">
+        <Button variant="primary">{t('sg.button-primary')}</Button>
+        <Button variant="outline">{t('sg.button-outline')}</Button>
+        <Label>{t('sg.label-1')}</Label>
+        <Label>{t('sg.label-2')}</Label>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('sg.cards')}</h2>
+      <div class="grid">
+        <Card title={t('sg.card-1.title')} href="#" label={t('sg.label-2')} footer={t('sg.date')}>
+          {t('sg.card-1.text')}
+        </Card>
+        <Card title={t('sg.card-2.title')} label={t('sg.label-1')}>
+          {t('sg.card-2.text')}
+        </Card>
+        <Card title={t('sg.card-3.title')} footer={t('sg.card-3.footer')}>
+          {t('sg.card-3.text')}
+        </Card>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h2>{t('sg.notices')}</h2>
+      <Notice title={t('sg.notice-tip.title')}>{t('sg.notice-tip.text')}</Notice>
+      <Notice type="success" title={t('sg.notice-success.title')}>{t('sg.notice-success.text')}</Notice>
+      <Notice type="warning" title={t('sg.notice-warning.title')}>{t('sg.notice-warning.text')}</Notice>
+      <Notice type="danger" title={t('sg.notice-danger.title')}>{t('sg.notice-danger.text')}</Notice>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('sg.grid')}</h2>
+      <Progress total={4} />
+      <ul class="challenge-grid">
+        <ChallengeTile id="styleguide-1" number={1} title={t('sg.tile-1')} href="#" />
+        <ChallengeTile id="styleguide-2" number={2} title={t('sg.tile-2')} href="#" />
+        <ChallengeTile id="styleguide-3" number={3} title={t('sg.tile-3')} href="#" opensOn="2099-01-01" />
+        <li>
+          <a class="challenge-tile challenge-tile--solved" href="#">
+            <span class="challenge-tile__status"><span data-status="solved">{t('tile.solved')}</span></span>
+            <span class="challenge-tile__number">4</span>
+            <span class="challenge-tile__title">{t('sg.tile-4')}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h2>{t('sg.parts')}</h2>
+      <p><Difficulty level="easy" /> · <Difficulty level="medium" /> · <Difficulty level="hard" /></p>
+      <Hint title={`${t('challenge.hint')} 1`}>
+        <p>{t('sg.hint-1')}</p>
+      </Hint>
+      <Hint title={`${t('challenge.hint')} 2`}>
+        <p>{t('sg.hint-2')}</p>
+      </Hint>
+      <AnswerForm challenge="styleguide" answer="test" check="plain" />
+      <p class="text-muted">{t('sg.answer-try')}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h2>{t('sg.widgets')}</h2>
+      <Widget title={t('sg.widget.title')} id="styleguide-widget">
+        <div class="field-row" data-template={t('sg.widget.output')}>
+          <div class="field">
+            <label class="field__label" for="sg-name">{t('sg.widget.name')}</label>
+            <input class="field__input" id="sg-name" type="text" placeholder={t('sg.widget.name-placeholder')} />
+          </div>
+          <div class="field">
+            <label class="field__label" for="sg-number">{t('sg.widget.range')}: <span data-number>5</span></label>
+            <input class="range" id="sg-number" type="range" min="0" max="10" value="5" />
+          </div>
+        </div>
+        <p class="cluster">
+          <button class="button button--primary" type="button" data-show>{t('sg.widget.button')}</button>
+          <button class="button button--outline" type="button" data-celebrate>{t('sg.widget.confetti')}</button>
+        </p>
+        <p class="widget__output" aria-live="polite"></p>
+      </Widget>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h2>{t('sg.nav')}</h2>
+      <p>{t('sg.nav.intro')}</p>
+      <ChallengeNav
+        previous={{ number: 1, title: t('sg.nav.previous'), href: '#' }}
+        next={{ number: 3, title: t('sg.nav.next'), href: '#', opensOn: '2099-01-01' }}
+        overview="#"
+      />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('sg.seasons')}</h2>
+      <p class="section__intro">{t('sg.seasons.intro')}</p>
+      <div class="grid">
+        {
+          seasons.map((season) => (
+            <div class="card" data-season={season.id} data-season-preview>
+              <div class="banner banner--small">
+                <div class="container">
+                  <h3 class="banner__title">{t(`season.${season.id}` as UiKey)}</h3>
+                  <p class="banner__lead">{t('sg.seasons.lead')}</p>
+                </div>
+              </div>
+              <div class="card__body cluster">
+                <button class="button button--primary" type="button" data-celebrate>
+                  {t('sg.seasons.confetti')}
+                </button>
+                <span class="label">{t('sg.label-2')}</span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CallToAction />
+
+  <script is:inline src={asset('js/styleguide.js')} slot="scripts"></script>
+</BaseLayout>

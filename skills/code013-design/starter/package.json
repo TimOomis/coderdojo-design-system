@@ -1,0 +1,23 @@
+{
+  "name": "code013-starter",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Starter for CoderDojo Tilburg (code013) challenge sites, using the code013 design system.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && prettier --write \"dist/**/*.html\" --ignore-path .prettierignore --log-level warn && node scripts/check-output.mjs",
+    "preview": "astro preview",
+    "hash": "node scripts/hash-answer.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "canvas-confetti": "^1.9.4",
+    "prettier": "^3.10.3"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

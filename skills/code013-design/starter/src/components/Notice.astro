@@ -1,0 +1,13 @@
+---
+// A coloured box: tip (purple), success (green), warning (yellow), danger (red).
+interface Props {
+  type?: 'tip' | 'success' | 'warning' | 'danger';
+  title?: string;
+}
+const { type = 'tip', title } = Astro.props;
+---
+
+<div class:list={['notice', { [`notice--${type}`]: type !== 'tip' }]} role={type === 'danger' ? 'alert' : undefined}>
+  {title && <p class="notice__title">{title}</p>}
+  <slot />
+</div>

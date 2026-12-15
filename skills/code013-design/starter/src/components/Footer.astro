@@ -1,0 +1,14 @@
+---
+// The dark strip at the bottom of every page.
+import { getLang, useTranslations, links } from '../i18n/ui';
+
+const t = useTranslations(getLang(Astro.currentLocale));
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p>{t('footer.copyright')} {year}</p>
+    <p><a href={links.mainSite}>code013.nl</a></p>
+  </div>
+</footer>
