@@ -10,6 +10,28 @@ The design system for static websites that extend [code013.nl](https://code013.n
 - **Deploy anywhere:** at a domain root or in a sub-folder, with a ready GitHub Pages workflow.
 - **Seven example challenges** (view source, CSS, Caesar cipher, login script, console, disabled button, cookies), one folder each. The last one opens on 24 December, to show date-locked challenges.
 
+## A first look
+
+Screenshots of the starter site, at 1280px wide.
+
+| Challenge overview | A challenge (with an interactive widget) |
+| --- | --- |
+| ![Challenge overview, light theme](docs/screenshots/overview.png) | ![Challenge 3, Geheime code, light theme](docs/screenshots/challenge.png) |
+| ![Challenge overview, dark theme](docs/screenshots/overview-dark.png) | ![Challenge 3 in English, dark theme](docs/screenshots/challenge-dark.png) |
+
+**Christmas theme**, switched on by date or from the palette menu:
+
+![Challenge overview in the Christmas theme](docs/screenshots/season-christmas.png)
+
+<details>
+<summary><strong>Style guide</strong> (every component on one page)</summary>
+
+![The style guide page](docs/screenshots/styleguide.png)
+
+</details>
+
+To update the screenshots, run `npm run dev` in `skills/code013-design/starter` and capture the pages with headless Chrome, e.g. `chrome --headless=new --hide-scrollbars --window-size=1280,1211 --blink-settings=preferredColorScheme=1 --screenshot=overview.png "http://localhost:4321/?season=none"`. `preferredColorScheme=0` gives the dark theme, and `?season=none` turns off the seasonal theme.
+
 ## Install the skill
 
 Clone this repository, then link the skill folder into your personal Claude Code skills folder. Every Claude Code session on your machine can then use it, and a `git pull` updates it.
