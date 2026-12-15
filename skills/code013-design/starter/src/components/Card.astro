@@ -1,0 +1,25 @@
+---
+// A white card with an optional image, label, title (link), text and footer.
+// Use inside <div class="grid">.
+import Label from './Label.astro';
+
+interface Props {
+  title: string;
+  href?: string;
+  image?: string;
+  imageAlt?: string;
+  label?: string;
+  footer?: string;
+}
+const { title, href, image, imageAlt = '', label, footer } = Astro.props;
+---
+
+<article class="card">
+  {image && <img class="card__image" src={image} alt={imageAlt} loading="lazy" />}
+  <div class="card__body">
+    {label && <Label>{label}</Label>}
+    <h3 class="card__title">{href ? <a href={href}>{title}</a> : title}</h3>
+    <div class="card__text"><slot /></div>
+  </div>
+  {footer && <div class="card__footer">{footer}</div>}
+</article>

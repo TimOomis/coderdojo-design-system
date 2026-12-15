@@ -1,0 +1,30 @@
+---
+// The purple navigation bar at the top of every page.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import LanguageToggle from './LanguageToggle.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { getLang, useTranslations, links } from '../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const home = getRelativeLocaleUrl(lang, '');
+const isHome = Astro.url.pathname === home;
+---
+
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="topbar__brand" href={home}>
+      <img src={links.logo} alt="CoderDojo Tilburg" width="148" height="28" />
+    </a>
+    <nav class="topbar__nav" aria-label={t('nav.label')}>
+      <ul class="topbar__links">
+        <li><a href={home} aria-current={isHome ? 'page' : undefined}>{t('nav.challenges')}</a></li>
+        <li><a href={links.mainSite}>{t('nav.main-site')}</a></li>
+      </ul>
+    </nav>
+    <div class="topbar__tools">
+      <LanguageToggle />
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

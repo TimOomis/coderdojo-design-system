@@ -1,0 +1,30 @@
+---
+// One numbered tile in the challenge grid. Put it inside <ul class="challenge-grid">.
+// The "solved" and "locked" states are set in the browser by /js/code013.js.
+import { getLang, useTranslations } from '../i18n/ui';
+
+const t = useTranslations(getLang(Astro.currentLocale));
+
+interface Props {
+  /** Challenge id, the same in every language, e.g. "01-voorbeeld". */
+  id: string;
+  number: number;
+  title: string;
+  href: string;
+  /** Optional date (YYYY-MM-DD) before which the tile is locked. */
+  opensOn?: string;
+}
+const { id, number, title, href, opensOn } = Astro.props;
+---
+
+<li>
+  <a class="challenge-tile challenge-tile--open" href={href} data-challenge-tile={id} data-opens-on={opensOn}>
+    <span class="challenge-tile__status">
+      <span data-status="open">{t('tile.open')}</span>
+      <span data-status="solved">{t('tile.solved')}</span>
+      <span data-status="locked">{t('tile.locked')}</span>
+    </span>
+    <span class="challenge-tile__number">{number}</span>
+    <span class="challenge-tile__title">{title}</span>
+  </a>
+</li>

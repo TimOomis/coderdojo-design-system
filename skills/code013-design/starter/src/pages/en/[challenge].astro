@@ -1,0 +1,8 @@
+---
+import ChallengePage from '../../views/ChallengePage.astro';
+import { challengePaths } from '../../lib/challenges';
+
+export const getStaticPaths = () => challengePaths('en');
+---
+
+<ChallengePage entry={Astro.props.entry} />

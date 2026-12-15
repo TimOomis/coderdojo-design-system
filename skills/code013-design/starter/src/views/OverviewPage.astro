@@ -1,0 +1,46 @@
+---
+// The home page: banner, challenge grid with progress, and the sign-up box.
+// Used by src/pages/index.astro (NL) and src/pages/en/index.astro (EN).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Banner from '../components/Banner.astro';
+import Button from '../components/Button.astro';
+import ChallengeTile from '../components/ChallengeTile.astro';
+import Progress from '../components/Progress.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { getLang, useTranslations } from '../i18n/ui';
+import { getChallenges, challengeUrl, slugOf } from '../lib/challenges';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const challenges = await getChallenges(lang);
+const first = challenges[0];
+---
+
+<BaseLayout>
+  <Banner title={t('banner.title')} lead={t('banner.lead')}>
+    {first && <Button href={challengeUrl(lang, first)} variant="light" size="large">{t('banner.start')}</Button>}
+  </Banner>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('overview.title')}</h2>
+      <p class="section__intro">{t('overview.intro')}</p>
+      <Progress total={challenges.length} />
+      <ul class="challenge-grid">
+        {
+          challenges.map((entry) => (
+            <ChallengeTile
+              id={slugOf(entry)}
+              number={entry.data.number}
+              title={entry.data.title}
+              href={challengeUrl(lang, entry)}
+              opensOn={entry.data.opensOn}
+            />
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CallToAction />
+</BaseLayout>

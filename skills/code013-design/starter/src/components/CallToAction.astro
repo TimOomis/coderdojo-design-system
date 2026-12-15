@@ -1,0 +1,31 @@
+---
+// Purple box with a short text and a button. Defaults to the CoderDojo sign-up link.
+import Button from './Button.astro';
+import { getLang, useTranslations, links } from '../i18n/ui';
+
+const t = useTranslations(getLang(Astro.currentLocale));
+
+interface Props {
+  title?: string;
+  text?: string;
+  buttonText?: string;
+  href?: string;
+}
+const {
+  title = t('cta.title'),
+  text = t('cta.text'),
+  buttonText = t('cta.button'),
+  href = links.signUp,
+} = Astro.props;
+const external = href.startsWith('http');
+---
+
+<div class="container">
+  <aside class="call-to-action">
+    <div>
+      <p class="call-to-action__title">{title}</p>
+      <p class="call-to-action__text">{text}</p>
+    </div>
+    <Button href={href} variant="light" external={external}>{buttonText}</Button>
+  </aside>
+</div>

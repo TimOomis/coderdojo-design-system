@@ -1,0 +1,45 @@
+---
+// The frame of every page: <head>, topbar, main content and footer.
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { getLang, useTranslations, links } from '../i18n/ui';
+
+interface Props {
+  /** Page title; the site name is added after it. */
+  title?: string;
+  description?: string;
+}
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const { title, description = t('site.description') } = Astro.props;
+const fullTitle = title ? `${title} | ${t('site.name')}` : t('site.name');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={links.favicon} />
+    <!-- Apply the saved light/dark choice before the page is drawn -->
+    <script is:inline>
+      if (localStorage.getItem('theme')) {
+        document.documentElement.dataset.theme = localStorage.getItem('theme');
+      }
+    </script>
+    <link rel="stylesheet" href="/css/code013.css" />
+    <slot name="head" />
+  </head>
+  <body>
+    <Topbar />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script is:inline src="/js/code013.js"></script>
+    <slot name="scripts" />
+  </body>
+</html>

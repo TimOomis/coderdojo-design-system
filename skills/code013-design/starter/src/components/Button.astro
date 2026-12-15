@@ -1,0 +1,25 @@
+---
+// A pill-shaped button. With href it becomes a link, without href a <button>.
+// light = white pill (on purple), primary = purple pill, outline = purple outline.
+interface Props {
+  href?: string;
+  variant?: 'light' | 'primary' | 'outline';
+  size?: 'normal' | 'large';
+  type?: 'button' | 'submit';
+  external?: boolean;
+}
+const { href, variant = 'primary', size = 'normal', type = 'button', external = false } = Astro.props;
+const classes = ['button', `button--${variant}`, { 'button--large': size === 'large' }];
+---
+
+{
+  href ? (
+    <a class:list={classes} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+      <slot />
+    </a>
+  ) : (
+    <button class:list={classes} type={type}>
+      <slot />
+    </button>
+  )
+}

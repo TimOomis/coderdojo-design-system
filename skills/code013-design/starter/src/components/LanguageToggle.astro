@@ -1,0 +1,18 @@
+---
+// Link to the same page in the other language (NL <-> EN).
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { getLang, useTranslations, type Lang } from '../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const other: Lang = lang === 'nl' ? 'en' : 'nl';
+
+// Remove the "/en" part (if any) to get the path without language.
+const path = Astro.url.pathname.replace(/^\/en(\/|$)/, '/').replace(/^\//, '');
+const href = getRelativeLocaleUrl(other, path);
+---
+
+<a class="toggle" href={href} hreflang={other} lang={other} title={t('lang.switch-label')}>
+  {other.toUpperCase()}
+  <span class="visually-hidden">{t('lang.switch-label')}</span>
+</a>

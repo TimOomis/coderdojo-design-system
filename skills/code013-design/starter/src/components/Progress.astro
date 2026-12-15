@@ -1,0 +1,16 @@
+---
+// "3 of 10 solved" with a bar. The count is filled in by /js/code013.js.
+import { getLang, useTranslations } from '../i18n/ui';
+
+const t = useTranslations(getLang(Astro.currentLocale));
+
+interface Props {
+  total: number;
+}
+const { total } = Astro.props;
+---
+
+<div class="progress" data-progress>
+  <span><span data-progress-count>0</span> {t('progress.of')} {total} {t('progress.solved')}</span>
+  <progress max={total} value="0" aria-label={t('progress.solved')}></progress>
+</div>

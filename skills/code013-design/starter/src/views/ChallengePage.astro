@@ -1,0 +1,47 @@
+---
+// One challenge: banner, story, hints and answer form.
+// Used by src/pages/[challenge].astro (NL) and src/pages/en/[challenge].astro (EN).
+import { render } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Banner from '../components/Banner.astro';
+import Difficulty from '../components/Difficulty.astro';
+import Hint from '../components/Hint.astro';
+import AnswerForm from '../components/AnswerForm.astro';
+import { getLang, useTranslations } from '../i18n/ui';
+import { slugOf, type Challenge } from '../lib/challenges';
+
+interface Props {
+  entry: Challenge;
+}
+const { entry } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const { Content } = await render(entry);
+const { number, title, summary, difficulty, answer, answerCheck, hints } = entry.data;
+---
+
+<BaseLayout title={`${t('challenge.number')} ${number}: ${title}`} description={summary}>
+  <Banner title={`${number}. ${title}`} lead={summary} />
+
+  <section class="section">
+    <div class="container prose">
+      <p><Difficulty level={difficulty} /></p>
+      <Content />
+
+      <AnswerForm challenge={slugOf(entry)} answer={answer} check={answerCheck} />
+
+      {hints.length > 0 && <h2>{t('challenge.hints')}</h2>}
+      {
+        hints.map((hint, i) => (
+          <Hint title={`${t('challenge.hint')} ${i + 1}`}>
+            <p set:html={hint} />
+          </Hint>
+        ))
+      }
+
+      <hr />
+      <p><a href={getRelativeLocaleUrl(lang, '')}>{t('challenge.back')}</a></p>
+    </div>
+  </section>
+</BaseLayout>

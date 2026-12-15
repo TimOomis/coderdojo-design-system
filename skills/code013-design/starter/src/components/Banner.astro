@@ -1,0 +1,21 @@
+---
+// The big purple block at the top of a page.
+// Slots: default = buttons (use <Button variant="light">), "aside" = optional card or image on the right.
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class="banner">
+  <div class:list={['container banner__inner', { 'banner__inner--with-aside': hasAside }]}>
+    <div>
+      <h1 class="banner__title">{title}</h1>
+      {lead && <p class="banner__lead">{lead}</p>}
+      {Astro.slots.has('default') && <div class="banner__actions"><slot /></div>}
+    </div>
+    {hasAside && <div><slot name="aside" /></div>}
+  </div>
+</section>
