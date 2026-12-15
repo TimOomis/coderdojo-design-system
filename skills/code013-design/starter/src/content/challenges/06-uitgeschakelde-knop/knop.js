@@ -16,10 +16,8 @@
   var lang = document.documentElement.lang === "en" ? "en" : "nl";
 
   var button = widget.querySelector("button");
-  var output = widget.querySelector(".widget__output");
 
   button.addEventListener("click", function () {
-    output.textContent = widget.dataset.reveal + " " + secrets[lang];
-    widget.classList.add("is-correct");
+    window.code013.solve(widget, true, widget.dataset.reveal + " " + secrets[lang]);
   });
 })();

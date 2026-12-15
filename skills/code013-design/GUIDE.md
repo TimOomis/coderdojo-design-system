@@ -122,6 +122,7 @@ Keep the **same path** in both languages (`over`), so the language toggle can sw
 - One `h1` per page, which the `Banner` gives you. Then use `h2` and `h3` in the sections.
 - Use `container prose` for reading text and plain `container` for grids.
 - Never type visible text straight into a view or component. Always add a key to `ui.ts`.
+- Never write a path that starts with `/` by hand. Use `getRelativeLocaleUrl(lang, 'over')` for pages and `asset('img/logo.png')` (from `src/lib/paths.ts`) for files in `public/`, so the site also works in a sub-folder (§9).
 - Never add `<style>` blocks. If you need a new look, add it to `code013.css` as a component (see [DESIGN.md §8](DESIGN.md#8-do--dont)).
 
 ---
@@ -131,14 +132,16 @@ Keep the **same path** in both languages (`over`), so the language toggle can sw
 Import a component at the top of a view (`import Card from '../components/Card.astro';`) and use it as shown below. You'll find all props in [DESIGN.md §3](DESIGN.md#3-components).
 
 ```astro
-<!-- Buttons: light on purple, primary on the page, outline for less important actions -->
-<Button href="/01-broncode/" variant="light" size="large">{t('banner.start')}</Button>
+<!-- Buttons: light on purple, primary on the page, outline for less important actions.
+     Page links go through getRelativeLocaleUrl(), files in public/ through asset(),
+     so the site also works in a sub-folder (see §9). -->
+<Button href={getRelativeLocaleUrl(lang, '01-broncode')} variant="light" size="large">{t('banner.start')}</Button>
 <Button variant="primary">…</Button>
 <Button href="https://…" variant="outline" external>…</Button>
 
 <!-- Cards in a responsive grid -->
 <div class="grid">
-  <Card title="…" href="/nieuws/" label="Nieuw" image="/img/foto.jpg" imageAlt="…" footer="1 december">
+  <Card title="…" href={getRelativeLocaleUrl(lang, 'nieuws')} label="Nieuw" image={asset('img/foto.jpg')} imageAlt="…" footer="1 december">
     Short text.
   </Card>
 </div>
@@ -157,6 +160,7 @@ Import a component at the top of a view (`import Card from '../components/Card.a
 <Difficulty level="medium" />
 <Hint title="Hint 1"><p>…</p></Hint>
 <Widget title="Probeer het zelf" id="my-widget">…</Widget>
+<ChallengeNav previous={{ number: 1, title: '…', href: '…' }} next={{ number: 3, title: '…', href: '…', opensOn: '2026-12-24' }} overview="…" />
 ```
 
 The challenge page already puts the answer form, the hints and the difficulty in place for you. You only use these directly when you build your own page.
@@ -261,7 +265,8 @@ Markdown can't use Astro components, so you write the widget's HTML yourself. Th
 | `.range` | A slider. |
 | `.button button--primary` | Buttons, the same as everywhere else. |
 | `.widget__output` | A big monospace result line. It stays hidden while it's empty. |
-| `.widget.is-correct` / `.is-wrong` | Colour the output and fields green or red. |
+| `.widget.is-correct` / `.is-wrong` | Colour the output and fields green or red. Set them with `code013.solve()` (step 2). `is-correct` also fires confetti. |
+| `data-confetti="off"` on `.widget` | No confetti for this widget. |
 
 Leave blank lines before and after the HTML block, and don't indent its first line. Otherwise Markdown treats it as code.
 
@@ -283,6 +288,14 @@ Leave blank lines before and after the HTML block, and don't indent its first li
   // …
 })();
 ```
+
+When the widget has a **right or wrong result**, report it with `code013.solve()`. It writes the text in `.widget__output`, sets `is-correct` or `is-wrong`, and fires the confetti on a right result (see `04-inlogscherm/inloggen.js`):
+
+```js
+window.code013.solve(widget, ok, ok ? widget.dataset.welcome : widget.dataset.wrong);
+```
+
+A widget only shows a result; the answer form below it still decides whether the challenge counts as solved.
 
 Rules for challenge scripts:
 
@@ -312,6 +325,7 @@ document.addEventListener("code013:solved", function (event) {
 
 Challenge scripts can also use these helpers:
 
+- `window.code013.solve(widget, ok, text)` shows a widget's result (see step 2). `widget` can also be its id.
 - `window.code013.celebrate(element)` shoots confetti from an element.
 - `window.code013.sha256(text)` hashes text and returns a Promise.
 - `window.code013.normalise(text)` trims the text and makes it lowercase.
@@ -331,9 +345,15 @@ Challenge scripts can also use these helpers:
 
 ## 6. Confetti
 
-When an answer is right, `code013.js` calls `celebrate()`. It uses [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC licence), which is in `public/js/vendor/canvas-confetti.js` and loaded by `BaseLayout`.
+Every success gets confetti by default:
 
-- **Colours:** the confetti uses the theme's colours (`--color-primary`, `--color-primary-subtle`, `--color-success`, `--color-warning`, white).
+- a right answer in the answer form;
+- a widget that becomes `.is-correct`, through `code013.solve()` or because a script set the class itself. `data-confetti="off"` on the widget turns this off.
+
+`celebrate()` uses [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC licence), which is in `public/js/vendor/canvas-confetti.js` and loaded by `BaseLayout`.
+
+- **Colours:** the confetti uses the theme's colours (`--color-accent`, `--color-accent-2`, `--color-primary-subtle`, `--color-success`, `--color-warning`, white), so it follows the season.
+- **Season emoji:** during a season, the second burst is emoji (🎁 for Sinterklaas, ❄️ 🎄 for Christmas, 🎭 for carnival, 👑 for King's Day). The list is `seasonConfetti` in `code013.js`.
 - **Reduced motion:** if a visitor's computer asks for reduced motion (`prefers-reduced-motion`), there's no confetti.
 - **Removing it:** delete the `<script … canvas-confetti.js>` line in `BaseLayout.astro`. `celebrate()` then quietly does nothing.
 - **Updating it:** in the starter run `npm i -D canvas-confetti@latest`, then copy `node_modules/canvas-confetti/dist/confetti.browser.js` over the vendor file. Keep the licence header at the top and update the version in it.
@@ -346,27 +366,96 @@ The home page (`src/views/OverviewPage.astro`) shows every challenge as a number
 
 | State | When |
 | --- | --- |
-| **Start** (purple) | Default |
-| **Opgelost ✓** (green) | `localStorage["solved:<folder name>"]` is set; this happens when the answer form gets a right answer |
+| **Start** (purple, or the season's colours) | Default |
+| **Opgelost ✓** (green, with a big check mark) | `localStorage["solved:<folder name>"]` is set; this happens when the answer form gets a right answer |
 | **Op slot** (grey) | `opensOn` is after today. The page itself still works, so a clever kid can open it by URL. |
 
-There are no accounts or servers: progress stays in the visitor's own browser. To reset it, clear the site data in the browser, or run `localStorage.clear()` in the console.
+There are no accounts or servers: progress stays in the visitor's own browser. To reset it, clear the site data in the browser, or run `localStorage.clear()` in the console. A site in a sub-folder (§9) puts its base path in front of every key, e.g. `/advent/solved:01-broncode`, so two sites on one `github.io` domain don't share progress.
+
+### Previous and next
+
+Under every challenge, `ChallengeNav` links to the previous challenge, the overview and the next challenge (by `number`, in the same language). You don't have to do anything for it.
+
+- A challenge whose `opensOn` is still in the future is shown as **locked**, just like its tile.
+- After a right answer, the link to the next challenge **lights up** in the accent colour.
 
 ---
 
-## 8. Deploying
+## 8. Seasonal themes
 
-`npm run build` makes a `dist/` folder with only HTML, CSS, JS and images. Upload it to any static host.
+A season changes the accent colours (banner, buttons, tiles, labels, the call-to-action and widget borders), adds a decoration to the banner and gives the confetti its own emoji. The topbar, footer, links and text keep the code013 colours, so the site still looks like code013.
 
-- Links start with `/`, so the site must live at the **root of a domain**, e.g. `advent.code013.nl`, not in a sub-folder.
+| Season | id | Colours | Decoration | Default dates |
+| --- | --- | --- | --- | --- |
+| Sinterklaas | `sinterklaas` | red, gold | 🎁, red/gold stripe | 14 Nov – 5 Dec |
+| Christmas | `kerst` | green, red | 🎄, snow, candy-cane stripe | 6 Dec – 6 Jan |
+| Carnival | `carnaval` | orange, green | 🎭, orange/white/green stripe | the Friday a week before, up to carnival Tuesday (calculated from Easter) |
+| King's Day | `koningsdag` | orange | 👑, Dutch flag stripe | 20 – 27 Apr |
+
+**How the season is picked** (`public/js/season.js`, loaded in `<head>` so nothing flashes):
+
+1. `?season=kerst` in the URL: handy to test or share a preview; it's not remembered. `?season=none` shows the standard look.
+2. The visitor's choice in the **palette menu** in the topbar (`SeasonPicker`): Automatic, Standard, or one season. It's remembered in `localStorage["season"]`.
+3. Otherwise the date, using `src/seasons.ts`.
+
+**Changing the dates or dropping a season:** edit `src/seasons.ts` in the site. Remove a line to drop a season (it also disappears from the menu), or add `automatic: false` to keep it only in the menu. An empty list hides the menu completely.
+
+**Adding a new season** is a design-system change, so do it in the design system and copy it to sites:
+
+1. `public/css/code013.css`, section 10: add a `[data-season="…"]` block that sets every token the other seasons set. White text on `--color-accent`, `--color-banner` and the tiles needs a contrast of at least 4.5:1.
+2. `public/js/code013.js`: add the emoji to `seasonConfetti`.
+3. `src/seasons.ts`: add the id to `SeasonId` and the list, with its dates.
+4. `src/i18n/ui.ts`: add `season.<id>` in both languages.
+5. Check it on `/styleguide/`, which shows every season with a confetti button.
+
+---
+
+## 9. Deploying
+
+`npm run build` makes a `dist/` folder with only HTML, CSS, JS and images. Any static host works.
+
 - SHA-256 answer checks need **https** (or `localhost`), because browsers only offer `crypto.subtle` there.
 - `/styleguide/` is built too, with `noindex`. Delete `src/pages/styleguide.astro` and `src/pages/en/styleguide.astro` if you don't want it online.
 
+### Root of a domain or a sub-folder
+
+By default a site is built for the **root of a domain**, e.g. `https://advent.code013.nl/`. To publish it in a **sub-folder**, e.g. `https://user.github.io/advent/`, build with:
+
+```powershell
+$env:BASE_PATH = "/advent/"; npm run build
+```
+
+```bash
+BASE_PATH=/advent/ npm run build
+```
+
+Every link then starts with `/advent/`. This only works because the code never hard-codes `/…` paths:
+
+- links to pages use `getRelativeLocaleUrl(lang, 'path')` from `astro:i18n`;
+- links to files in `public/` use `asset('css/code013.css')` from `src/lib/paths.ts`.
+
+With `BASE_PATH` set, the output check fails on any `href="/…"` or `src="/…"` that ignores the base path. In Markdown (challenge stories), don't link to your own pages or files with a `/` path.
+
+### GitHub Pages
+
+The starter has a ready workflow: `.github/workflows/deploy.yml`. It builds and publishes the site on every push to `main`, and passes the right `BASE_PATH` itself.
+
+1. Push the site to its own GitHub repository.
+2. In the repository: **Settings → Pages → Source: GitHub Actions**.
+3. Optional: **Settings → Pages → Custom domain**, e.g. `advent.code013.nl`, plus a `CNAME` DNS record pointing at `<user>.github.io`. The workflow then builds for the root of that domain.
+
+### Private repositories
+
+- **The design-system repository can stay private.** A site gets a *copy* of `starter/`, so the site's repository never needs access to the design system.
+- **GitHub Pages from a private site repository** needs a paid GitHub plan (Pro for a personal account; Team or Enterprise for an organisation). Non-profits can apply for GitHub Team for free. The published site itself is always public.
+- **Free alternatives** that build from a private repository: Cloudflare Pages and Netlify. Use build command `npm run build`, output folder `dist`, and Node 22.23.4 or newer. They serve the site at the root of its own domain, so no `BASE_PATH` is needed.
+- Everything a site contains is visible in the browser anyway (that's the point of the challenges), so a public site repository reveals little extra. The answers are SHA-256 hashes, but short answers can still be guessed by trying words.
+
 ---
 
-## 9. Updating a site to a newer design-system version
+## 10. Updating a site to a newer design-system version
 
 1. Compare the version comment at the top of `public/css/code013.css` in the site with the one in this design system's `starter/`.
-2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/vendor/` and any changed `src/components/*.astro`.
+2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/season.js`, `public/js/vendor/` and any changed `src/components/*.astro` and `src/lib/*.ts`. Keep the site's own `src/seasons.ts`, unless the design system added a season you want.
 3. Check the changelog in the repository's commits for anything else, such as a new front matter field.
 4. Run `npm run build` and look at `/styleguide/`.

@@ -12,20 +12,27 @@
   var numberInput = widget.querySelector("#sg-number");
   var numberLabel = widget.querySelector("[data-number]");
   var template = widget.querySelector("[data-template]").dataset.template;
-  var output = widget.querySelector(".widget__output");
 
   numberInput.addEventListener("input", function () {
     numberLabel.textContent = numberInput.value;
   });
 
   widget.querySelector("[data-show]").addEventListener("click", function () {
-    output.textContent = template
+    var text = template
       .replace("{name}", nameInput.value || "?")
       .replace("{number}", numberInput.value);
-    widget.classList.add("is-correct");
+    // Shows the text, makes the widget green and fires the confetti
+    window.code013.solve(widget, true, text);
   });
 
-  widget.querySelector("[data-confetti]").addEventListener("click", function (event) {
+  widget.querySelector("[data-celebrate]").addEventListener("click", function (event) {
     window.code013.celebrate(event.currentTarget);
+  });
+
+  // The season previews: each button fires the confetti of its own season
+  document.querySelectorAll("[data-season-preview] [data-celebrate]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      window.code013.celebrate(button);
+    });
   });
 })();

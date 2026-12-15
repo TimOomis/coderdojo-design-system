@@ -13,4 +13,5 @@ npm run hash -- "antwoord"   # SHA-256 hash for a challenge answer
 - How-to: see `GUIDE.md` in the design-system folder.
 - Texts: `src/i18n/ui.ts`.
 - Every component in one place: `/styleguide/`.
-- To deploy, upload the contents of `dist/` to any static host.
+- Seasonal themes and their dates: `src/seasons.ts`. Preview one with `?season=kerst`.
+- To deploy, upload the contents of `dist/` to any static host, or push to GitHub and use `.github/workflows/deploy.yml` (Settings → Pages → Source: GitHub Actions). For a sub-folder build, set `BASE_PATH`, e.g. `BASE_PATH=/advent/`.

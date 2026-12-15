@@ -10,7 +10,7 @@ scripts:
 hints:
   - The login screen doesn't check your password on a server, but in your own browser.
   - A bit of JavaScript does that. Look in the page source to see which script this page loads.
-  - Open <code>/js/challenges/04-inlogscherm/inloggen.js</code> and read what's inside.
+  - Look for <code>inloggen.js</code> in the page source, click that link and read what's inside.
 ---
 
 Someone built a super secret login screen. Only people who know the username and password

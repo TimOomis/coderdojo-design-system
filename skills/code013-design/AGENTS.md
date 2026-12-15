@@ -27,7 +27,9 @@ These are the rules for building **CoderDojo Tilburg (code013) static sites**, m
 - **Styling:** only `public/css/code013.css`, using its tokens and classes. Don't add `<style>` blocks in components, CSS frameworks, web fonts or new colours. A challenge's own Markdown may use inline styles when that is the puzzle.
 - **Components:** build pages from `src/components/` and `src/layouts/BaseLayout.astro`. A new component goes into `code013.css`, `src/components/`, `src/views/StyleguidePage.astro` and `DESIGN.md` **together**.
 - **i18n:** every visible text goes through `src/i18n/ui.ts`, or through per-language Markdown. Every page exists at `/…` (NL) and `/en/…` (EN), and both routes render the same view in `src/views/`.
-- **JS:** site scripts go in `public/js/` and are loaded with `<script is:inline src="/js/…">`. A challenge's scripts go in its own folder and are listed in its `scripts:` field. Challenge scripts are language-neutral: they read visible texts from `data-*` attributes in `nl.md` and `en.md`, and only the secret may live in the script. Use islands (`client:*`) only when a challenge needs real interactivity.
+- **JS:** site scripts go in `public/js/` and are loaded with `<script is:inline src={asset('js/…')}>`. A challenge's scripts go in its own folder and are listed in its `scripts:` field. Challenge scripts are language-neutral: they read visible texts from `data-*` attributes in `nl.md` and `en.md`, and only the secret may live in the script. Widget scripts report results with `window.code013.solve(widget, ok, text)`, which also fires the confetti. Use islands (`client:*`) only when a challenge needs real interactivity.
+- **Paths:** never hard-code a path that starts with `/`. Use `getRelativeLocaleUrl(lang, '…')` for pages and `asset('…')` from `src/lib/paths.ts` for files in `public/`, so the site also works in a sub-folder (`BASE_PATH`).
+- **Seasons:** a season only changes tokens in the "Seasons" section of `code013.css`. Use the accent tokens (`--color-accent`, `--color-banner`, `--color-tile`, …) for anything a season may recolour. A site changes its season dates only in `src/seasons.ts`.
 - **Readable output:** don't change `compressHTML: false`, the Prettier step or the output check in `package.json`. Kids read the source.
 - **Answers:** use `answerCheck: sha256` with `npm run hash -- "answer"`, unless finding the answer in the source is the challenge (`plain`). Never put real secrets in a site.
 - **Tone:** informal Dutch ("je/jij"), short and encouraging, plus a matching English version.
@@ -35,13 +37,14 @@ These are the rules for building **CoderDojo Tilburg (code013) static sites**, m
 ## Updating an existing site to a newer design system
 
 1. Compare the version comment at the top of the site's `public/css/code013.css` with the version in `starter/`.
-2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/vendor/` and any changed `src/components/*.astro`.
+2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/season.js`, `public/js/vendor/`, `src/lib/` and any changed `src/components/*.astro`. Keep the site's own `src/seasons.ts`.
 3. Run `npm run build` and check `/styleguide/`.
 
 ## Checklist before you say you're done
 
-- [ ] `npm run build` passes, including "code013 output check … OK".
+- [ ] `npm run build` passes, including "code013 output check … OK". If the site will live in a sub-folder, also with `BASE_PATH` set.
 - [ ] Every page looks right in **light and dark**: use the toggle, and check the OS setting too.
+- [ ] Every page looks right in **each season** (`?season=sinterklaas`, `kerst`, `carnaval`, `koningsdag`, `none`).
 - [ ] Every page works in **NL and EN**: the toggle keeps you on the same page, and no Dutch is left on English pages.
 - [ ] Everything works at **375px** wide, with no horizontal scrolling.
 - [ ] You can reach and use everything with the **keyboard**, and a focus ring is visible.

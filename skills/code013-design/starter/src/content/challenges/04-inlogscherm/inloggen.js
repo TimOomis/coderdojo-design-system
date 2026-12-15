@@ -13,7 +13,6 @@
   var wachtwoord = "superkat42";
 
   var form = widget.querySelector("form");
-  var output = widget.querySelector(".widget__output");
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -21,8 +20,7 @@
     var password = form.elements.password.value;
     var ok = name === gebruikersnaam && password === wachtwoord;
 
-    widget.classList.toggle("is-correct", ok);
-    widget.classList.toggle("is-wrong", !ok);
-    output.textContent = ok ? widget.dataset.welcome : widget.dataset.wrong;
+    // code013.solve() shows the text, colours the widget and fires the confetti
+    window.code013.solve(widget, ok, ok ? widget.dataset.welcome : widget.dataset.wrong);
   });
 })();

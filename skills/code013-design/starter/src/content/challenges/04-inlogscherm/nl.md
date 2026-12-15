@@ -10,7 +10,7 @@ scripts:
 hints:
   - Het inlogscherm controleert je wachtwoord niet op een server, maar in je eigen browser.
   - Dat doet een stukje JavaScript. Kijk in de broncode welk script deze pagina laadt.
-  - Open <code>/js/challenges/04-inlogscherm/inloggen.js</code> en lees wat erin staat.
+  - Zoek in de broncode naar <code>inloggen.js</code>, klik op die link en lees wat erin staat.
 ---
 
 Iemand heeft een supergeheim inlogscherm gemaakt. Alleen wie de gebruikersnaam en het

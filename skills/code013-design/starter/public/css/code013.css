@@ -1,13 +1,13 @@
 /*
- * code013.css v1.1.0
+ * code013.css v1.2.0
  * The design system for CoderDojo Tilburg challenge sites, matching https://code013.nl/.
  * Docs: DESIGN.md in the code013 design-system folder.
  *
  * Sections:
  *   1. Tokens (light)      5. Page parts       9.  Challenge components
- *   2. Tokens (dark)       6. Buttons & labels 10. Utilities
- *   3. Reset & base        7. Cards & boxes
- *   4. Layout              8. Toggles
+ *   2. Tokens (dark)       6. Buttons & labels 10. Seasons (Sinterklaas, Christmas, ...)
+ *   3. Reset & base        7. Cards & boxes    11. Utilities
+ *   4. Layout              8. Toggles & menu
  *
  * Rule: components only use the tokens (var(--...)), never literal colours.
  */
@@ -55,10 +55,24 @@
   --color-tip-subtle: #f3edf6;
   --color-tip-text: #280f33;
 
-  /* Challenge tiles */
-  --color-tile: #642580;
-  --color-tile-text: #ffffff;
+  /* Accents: the banner, buttons, labels, tiles and widgets.
+     Purple by default; a season (section 10) swaps them. The topbar and footer always stay purple. */
+  --color-accent: var(--color-primary);
+  --color-accent-hover: var(--color-primary-hover);
+  --color-on-accent: var(--color-on-primary);
+  --color-accent-subtle: var(--color-primary-subtle);
+  --color-accent-2: var(--color-primary-subtle);
+  --color-banner: var(--color-primary);
+  --color-banner-text: var(--color-on-primary);
+  --color-banner-text-muted: var(--color-on-primary-muted);
+
+  /* Challenge tiles (every second tile uses the -alt colours, which only differ in a season) */
+  --color-tile: var(--color-primary);
+  --color-tile-text: var(--color-on-primary);
+  --color-tile-alt: var(--color-primary);
+  --color-tile-alt-text: var(--color-on-primary);
   --color-tile-solved: #198754;
+  --color-tile-solved-text: #ffffff;
   --color-tile-locked: #e9ecef;
   --color-tile-locked-text: #5c636a;
 
@@ -421,9 +435,64 @@ hr {
 
 /* --- Banner: the big purple block at the top of a page --- */
 .banner {
+  position: relative;
+  overflow: hidden;
   padding: var(--space-5) 0;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  color: var(--color-banner-text);
+  background-color: var(--color-banner);
+  /* A season can add a pattern (e.g. snow) */
+  background-image: var(--season-pattern, none);
+  background-size: var(--season-pattern-size, auto);
+}
+.banner > .container {
+  position: relative;
+  z-index: 1;
+}
+/* Season decoration: a big emoji in the corner and a stripe along the bottom.
+   Both are empty unless a season is active (section 10). */
+.banner::after {
+  content: var(--season-decoration, none);
+  content: var(--season-decoration, none) / "";
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-2);
+  font-size: clamp(3.5rem, 2rem + 6vw, 7rem);
+  line-height: 1;
+  opacity: 0.35;
+  pointer-events: none;
+}
+@media (min-width: 992px) {
+  .banner::after {
+    opacity: 0.9;
+  }
+  .banner:has(.banner__inner--with-aside)::after {
+    opacity: 0.35;
+  }
+}
+/* A smaller banner, e.g. inside a card */
+.banner--small {
+  padding: var(--space-4) 0;
+}
+.banner--small .banner__title {
+  font-size: var(--size-h3);
+}
+.banner--small .banner__lead {
+  margin-bottom: 0;
+  font-size: var(--size-body);
+}
+.banner.banner--small::after {
+  font-size: 3.5rem;
+  opacity: 0.6;
+}
+.banner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.5rem;
+  background: var(--season-stripe, none);
+  pointer-events: none;
 }
 .banner__inner {
   display: grid;
@@ -436,15 +505,15 @@ hr {
   }
 }
 .banner__title {
-  color: var(--color-on-primary);
+  color: var(--color-banner-text);
 }
 .banner__lead {
   margin-bottom: var(--space-4);
   font-size: var(--size-lead);
-  color: var(--color-on-primary-muted);
+  color: var(--color-banner-text-muted);
 }
 .banner__lead a {
-  color: var(--color-on-primary);
+  color: var(--color-banner-text);
 }
 .banner__actions {
   display: flex;
@@ -508,16 +577,16 @@ hr {
   border-color: #c6c7c8;
 }
 
-/* Purple pill, for use on a normal page background */
+/* Purple pill (or the season's accent), for use on a normal page background */
 .button--primary {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 .button--primary:hover {
-  color: var(--color-on-primary);
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
+  color: var(--color-on-accent);
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }
 
 /* Outlined pill, for less important actions */
@@ -527,9 +596,9 @@ hr {
   border-color: currentColor;
 }
 .button--outline:hover {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .button:disabled,
@@ -546,8 +615,8 @@ hr {
   font-size: var(--size-label);
   font-weight: 800;
   line-height: 1;
-  color: var(--color-on-primary);
-  background: var(--color-primary) linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+  color: var(--color-on-accent);
+  background: var(--color-accent) linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
 }
 
 /* ========================================================================
@@ -620,8 +689,8 @@ hr {
   padding: var(--space-4);
   border-radius: var(--radius-large);
   text-align: center;
-  color: var(--color-on-primary);
-  background: var(--color-primary) linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+  color: var(--color-on-accent);
+  background: var(--color-accent) linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
 }
 @media (min-width: 576px) {
   .call-to-action {
@@ -641,7 +710,7 @@ hr {
 }
 .call-to-action__text {
   margin: 0;
-  color: var(--color-on-primary-muted);
+  color: rgba(255, 255, 255, 0.75);
 }
 
 /* --- Notice: a coloured box for tips, success, warnings and errors --- */
@@ -681,7 +750,7 @@ hr {
 }
 
 /* ========================================================================
-   8. Toggles (theme and language, in the topbar)
+   8. Toggles & menu (theme, season and language, in the topbar)
    ======================================================================== */
 .toggle {
   display: inline-flex;
@@ -712,6 +781,82 @@ hr {
 .show-in-light {
   display: var(--display-in-light);
 }
+/* --- Menu: a small list that opens under a toggle (e.g. the season picker) --- */
+.menu {
+  position: relative;
+}
+.menu > summary {
+  list-style: none;
+}
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+.menu__list {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 20;
+  min-width: 14rem;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  border: var(--card-border);
+  border-radius: var(--radius-large);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.menu__title {
+  margin: 0;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  font-size: var(--size-small);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.menu__item:hover {
+  background: var(--color-surface-alt);
+}
+.menu__item[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--color-link);
+}
+.menu__item[aria-pressed="true"]::after {
+  content: "✓";
+  content: "✓" / "";
+  margin-left: auto;
+}
+.topbar .menu__list :focus-visible {
+  outline-color: var(--color-focus);
+}
+/* A coloured dot in front of a menu item; data-season on it shows that season's colour */
+.menu__swatch {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.menu__swatch--standard {
+  background: var(--color-primary);
+}
+.menu__swatch--auto {
+  border: 2px dashed currentColor;
+  background: none;
+}
 .show-in-dark {
   display: var(--display-in-dark);
 }
@@ -737,16 +882,25 @@ hr {
   aspect-ratio: 1;
   padding: var(--space-3);
   border-radius: var(--radius-large);
-  color: var(--color-tile-text);
-  background: var(--color-tile) linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  /* The state classes below only change these two */
+  --tile-background: var(--color-tile);
+  --tile-text: var(--color-tile-text);
+  color: var(--tile-text);
+  background: var(--tile-background) linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
   box-shadow: var(--shadow-card);
   text-decoration: none;
   transition: transform 0.15s, box-shadow 0.15s;
 }
 a.challenge-tile:hover {
-  color: var(--color-tile-text);
+  color: var(--tile-text);
   transform: translateY(-3px);
   box-shadow: var(--shadow-card-hover);
+}
+/* Every second tile: the same colour, unless a season sets a second colour.
+   :where() keeps this weak, so the solved state below still wins. */
+:where(.challenge-grid > li:nth-child(even)) > .challenge-tile {
+  --tile-background: var(--color-tile-alt);
+  --tile-text: var(--color-tile-alt-text);
 }
 .challenge-tile__number {
   font-size: 2.75rem;
@@ -765,7 +919,20 @@ a.challenge-tile:hover {
   font-weight: 800;
 }
 .challenge-tile--solved {
-  background-color: var(--color-tile-solved);
+  --tile-background: var(--color-tile-solved);
+  --tile-text: var(--color-tile-solved-text);
+}
+/* A big check mark, so a solved tile stands out in every season (e.g. green Christmas tiles) */
+.challenge-tile--solved::after {
+  content: "✓";
+  content: "✓" / "";
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.6;
 }
 .challenge-tile--locked {
   color: var(--color-tile-locked-text);
@@ -781,6 +948,82 @@ a.challenge-tile:hover {
 .challenge-tile--solved [data-status="solved"],
 .challenge-tile--locked [data-status="locked"] {
   display: inline;
+}
+
+/* --- Challenge nav: previous / all challenges / next, under a challenge --- */
+.challenge-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.challenge-nav__overview {
+  align-self: center;
+  font-weight: 600;
+}
+.challenge-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-large);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.challenge-nav__link--next {
+  text-align: right;
+}
+.challenge-nav__link:hover {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+.challenge-nav__direction {
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.challenge-nav__title {
+  font-weight: 700;
+}
+/* After solving: the next challenge lights up */
+.challenge-nav__link--ready,
+.challenge-nav__link--ready:hover {
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.challenge-nav__link--ready .challenge-nav__direction {
+  color: inherit;
+}
+.challenge-nav__locked {
+  display: none;
+  font-size: var(--size-small);
+  font-weight: 700;
+}
+.challenge-nav__link--locked {
+  color: var(--color-tile-locked-text);
+  background: var(--color-tile-locked);
+  border-color: var(--color-tile-locked);
+  pointer-events: none;
+}
+.challenge-nav__link--locked .challenge-nav__locked {
+  display: block;
+}
+@media (max-width: 575px) {
+  .challenge-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .challenge-nav__overview {
+    grid-column: 1 / -1;
+    order: 3;
+    text-align: center;
+  }
 }
 
 /* --- Difficulty: 1 to 3 filled dots plus a word --- */
@@ -885,7 +1128,7 @@ a.challenge-tile:hover {
 .widget {
   margin: var(--space-4) 0;
   padding: var(--space-4);
-  border: 2px dashed var(--color-primary-subtle);
+  border: 2px dashed var(--color-accent-subtle);
   border-radius: var(--radius-large);
   background: var(--color-surface-alt);
 }
@@ -984,7 +1227,96 @@ a.challenge-tile:hover {
 }
 
 /* ========================================================================
-   10. Utilities (keep this list short)
+   10. Seasons
+   <html data-season="..."> is set by /js/season.js (by date, or the visitor's
+   choice in the palette menu). A season only swaps the accent tokens and adds a
+   decoration; the topbar, footer, links and text keep the code013 colours.
+   The selectors also work on any element, so the style guide can preview a season.
+   White text on --color-accent, --color-banner and the tiles stays at 4.5:1 or more.
+   ======================================================================== */
+[data-season="sinterklaas"] {
+  --color-accent: #b3122e;
+  --color-accent-hover: #8f0e25;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #e8a3af;
+  --color-accent-2: #f2c230;
+  --color-banner: #b3122e;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #b3122e;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #f2c230;
+  --color-tile-alt-text: #3d2a00;
+  --season-decoration: "🎁";
+  --season-stripe: repeating-linear-gradient(90deg, #f2c230 0 1.5rem, #b3122e 1.5rem 3rem);
+}
+[data-season="kerst"] {
+  --color-accent: #1e6b3a;
+  --color-accent-hover: #16522c;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #9cc9ab;
+  --color-accent-2: #b3122e;
+  --color-banner: #1e6b3a;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #1e6b3a;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #b3122e;
+  --color-tile-alt-text: #ffffff;
+  --season-decoration: "🎄";
+  --season-stripe: repeating-linear-gradient(90deg, #b3122e 0 1.5rem, #ffffff 1.5rem 3rem);
+  /* Falling snow: two layers of small white dots */
+  --season-pattern: radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 70%, rgba(255, 255, 255, 0.3) 0 1.5px, transparent 2.5px);
+  --season-pattern-size: 7rem 7rem, 4.5rem 4.5rem;
+}
+[data-season="carnaval"] {
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #f0b48f;
+  --color-accent-2: #1f7a3a;
+  --color-banner: #c2410c;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #c2410c;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #1f7a3a;
+  --color-tile-alt-text: #ffffff;
+  --season-decoration: "🎭";
+  --season-stripe: repeating-linear-gradient(135deg, #1f7a3a 0 1rem, #ffffff 1rem 2rem, #c2410c 2rem 3rem);
+}
+[data-season="koningsdag"] {
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #f0b48f;
+  --color-accent-2: #1e4b9c;
+  --color-banner: #c2410c;
+  --color-banner-text: #ffffff;
+  --color-banner-text-muted: rgba(255, 255, 255, 0.85);
+  --color-tile: #c2410c;
+  --color-tile-text: #ffffff;
+  --color-tile-alt: #9a3412;
+  --color-tile-alt-text: #ffffff;
+  --season-decoration: "👑";
+  /* The Dutch flag */
+  --season-stripe: linear-gradient(#ae1c28 0 33%, #ffffff 33% 67%, #21468b 67%);
+}
+/* In dark mode the dashed widget border would glow too much with the light tints */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-season],
+  :root:not([data-theme="light"]) [data-season] {
+    --color-accent-subtle: color-mix(in srgb, var(--color-accent) 55%, var(--color-background));
+  }
+}
+:root[data-theme="dark"][data-season],
+:root[data-theme="dark"] [data-season] {
+  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 55%, var(--color-background));
+}
+
+/* ========================================================================
+   11. Utilities (keep this list short)
    ======================================================================== */
 .text-muted {
   color: var(--color-text-muted);
@@ -1009,5 +1341,6 @@ a.challenge-tile:hover {
   *::before,
   *::after {
     transition: none !important;
+    animation: none !important;
   }
 }

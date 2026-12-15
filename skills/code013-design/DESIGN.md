@@ -9,7 +9,11 @@ This file is the **spec**. For step-by-step instructions (building pages, adding
 | What | Where |
 | --- | --- |
 | Stylesheet (the only one) | `starter/public/css/code013.css` |
-| Browser JS (theme, answers, confetti, tiles) | `starter/public/js/code013.js` |
+| Browser JS (theme, answers, widgets, confetti, tiles, nav) | `starter/public/js/code013.js` |
+| Season picker (runs in `<head>`) | `starter/public/js/season.js` |
+| Season dates (per site) | `starter/src/seasons.ts` |
+| Base-path helper `asset()` | `starter/src/lib/paths.ts` |
+| GitHub Pages workflow | `starter/.github/workflows/deploy.yml` |
 | Confetti library (canvas-confetti, ISC) | `starter/public/js/vendor/canvas-confetti.js` |
 | Components | `starter/src/components/*.astro` |
 | UI texts NL + EN | `starter/src/i18n/ui.ts` |
@@ -26,7 +30,8 @@ This file is the **spec**. For step-by-step instructions (building pages, adding
 3. **Kid-friendly.** Use short sentences, big click targets and encouraging feedback. Never make a kid feel dumb.
 4. **Two languages.** Dutch is the default at `/`. English lives under `/en/`. Every visible text exists in both.
 5. **Light and dark.** Both themes follow the OS setting, and a toggle in the topbar overrides it. The accents stay the same purple in both.
-6. **Small and static.** The built site is plain HTML, CSS and JS files that can be hosted anywhere.
+6. **Seasons are a costume, not a new brand.** Sinterklaas, Christmas, carnival and King's Day swap the accent colours and add a decoration, but the topbar, footer, text and links stay code013.
+7. **Small and static.** The built site is plain HTML, CSS and JS files that can be hosted anywhere: at the root of a domain or in a sub-folder.
 
 ---
 
@@ -38,7 +43,7 @@ All values are CSS custom properties on `:root` in `code013.css`. Components onl
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--color-primary` | `#642580` | `#642580` | Topbar, banner, call-to-action, labels, tiles, primary buttons |
+| `--color-primary` | `#642580` | `#642580` | Topbar, focus and the default for all accents below |
 | `--color-primary-hover` | `#501e66` | `#501e66` | Hover on primary buttons |
 | `--color-primary-subtle` | `#e0d3e6` | `#3a2347` | Light purple backgrounds |
 | `--color-on-primary` | `#fff` | `#fff` | Text on purple |
@@ -54,6 +59,30 @@ All values are CSS custom properties on `:root` in `code013.css`. Components onl
 | `--color-success` / `-subtle` / `-text` | `#198754` | | Correct answer, solved tiles |
 | `--color-warning` / … | `#ffc107` | | Warnings |
 | `--color-danger` / … | `#dc3545` | | Wrong answer, errors |
+
+**Accent tokens.** These are purple (they point to the `--color-primary` tokens) unless a season is active. Use them, not `--color-primary`, for anything a season may recolour.
+
+| Token | Use |
+| --- | --- |
+| `--color-accent`, `--color-accent-hover`, `--color-on-accent` | Primary buttons, labels, call-to-action, the lit-up "next" link |
+| `--color-accent-subtle` | Dashed widget border |
+| `--color-accent-2` | A season's second colour (confetti) |
+| `--color-banner`, `--color-banner-text`, `--color-banner-text-muted` | The banner |
+| `--color-tile`, `--color-tile-text`, `--color-tile-alt`, `--color-tile-alt-text` | Tiles; every second tile uses `-alt` |
+| `--season-decoration`, `--season-stripe`, `--season-pattern`, `--season-pattern-size` | The banner's emoji, bottom stripe and background pattern (empty by default) |
+
+### Seasons
+
+`<html data-season="…">` is set by `public/js/season.js`: by `?season=` in the URL, the visitor's choice in the palette menu, or the date ranges in `src/seasons.ts`. Each season is a `[data-season="…"]` block in section 10 of `code013.css`. It only sets the accent tokens above. The `[data-season]` selector works on any element, so a preview can show a season inside a page.
+
+| Season | Accent | Second colour | Decoration | Confetti emoji |
+| --- | --- | --- | --- | --- |
+| `sinterklaas` | `#b3122e` red | `#f2c230` gold (dark text) | 🎁 | 🎁 🍬 ⭐ |
+| `kerst` | `#1e6b3a` green | `#b3122e` red | 🎄, snow | ❄️ 🎄 ⭐ |
+| `carnaval` | `#c2410c` orange | `#1f7a3a` green | 🎭 | 🎉 🎭 🎊 |
+| `koningsdag` | `#c2410c` orange | `#9a3412` dark orange | 👑, Dutch flag | 👑 🧡 🎈 |
+
+White text on every accent, banner and tile colour is at least 4.5:1. Steps to add a season are in GUIDE.md §8.
 
 ### Fonts
 
@@ -84,15 +113,16 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 | Component | Class | Notes |
 | --- | --- | --- |
 | `BaseLayout` | — | Every page uses it. It adds `<head>`, the theme script, the topbar, the footer and `code013.js`. Props: `title`, `description`. Slots: `head`, `scripts`. |
-| `Topbar` | `.topbar` | A sticky purple bar with the logo, the links, the language toggle and the theme toggle. It's included by `BaseLayout`. |
-| `Banner` | `.banner` | The purple block at the top of a page. Props: `title`, `lead`. The default slot holds buttons; the `aside` slot holds a card or image on the right. |
+| `Topbar` | `.topbar` | A sticky purple bar with the logo, the links, the language toggle, the theme toggle and the season menu. It's included by `BaseLayout`. |
+| `SeasonPicker` | `.menu`, `.menu__list`, `.menu__title`, `.menu__item`, `.menu__swatch` | A palette button (`<details>`) with Automatic, Standard and one item per season in `src/seasons.ts`. The chosen item has `aria-pressed="true"`. Escape or a click outside closes it. Hidden when `seasons` is empty. |
+| `Banner` | `.banner`, `.banner--small` | The purple block at the top of a page (the season's colour during a season, with its decoration). Props: `title`, `lead`. The default slot holds buttons; the `aside` slot holds a card or image on the right. `.banner--small` is a compact version, e.g. inside a card. |
 | `CallToAction` | `.call-to-action` | The purple box with a button. By default it points to the CoderDojo sign-up page, as on code013.nl. Props: `title`, `text`, `buttonText`, `href`. |
 | `Footer` | `.footer` | The dark strip, included by `BaseLayout`. |
 
 ```astro
 <BaseLayout title="Over ons">
   <Banner title="Over ons" lead="Wie maken deze challenges?">
-    <Button href="/" variant="light">Naar de challenges</Button>
+    <Button href={getRelativeLocaleUrl(lang, '')} variant="light">Naar de challenges</Button>
   </Banner>
   <section class="section">
     <div class="container prose">…</div>
@@ -114,12 +144,13 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 
 | Component | Class | Notes |
 | --- | --- | --- |
-| `ChallengeTile` | `.challenge-tile` + `--open`, `--solved`, `--locked` | A numbered square that goes in `<ul class="challenge-grid">`. The solved and locked states are set by `code013.js` (from localStorage and `opensOn`). |
+| `ChallengeTile` | `.challenge-tile` + `--open`, `--solved`, `--locked` | A numbered square that goes in `<ul class="challenge-grid">`. The solved and locked states are set by `code013.js` (from localStorage and `opensOn`). A solved tile is green with a big ✓. |
+| `ChallengeNav` | `.challenge-nav`, `.challenge-nav__link` + `--previous`, `--next`, `--ready`, `--locked`; `.challenge-nav__overview` | Previous / all challenges / next, under every challenge page. Props: `previous`, `next` (each `{ number, title, href, opensOn? }`) and `overview`. `code013.js` locks a link whose `opensOn` is in the future and lights up the next link after a right answer. |
 | `Progress` | `.progress` | Shows "3 of 10 solved". The JS fills in the count. |
 | `Difficulty` | `.difficulty` | ●○○ easy, ●●○ medium, ●●● hard. |
 | `Hint` | `.hint` | A `<details>` element that works without JS. Order hints from a small nudge to almost the answer. |
 | `AnswerForm` | `.answer-form` + `.is-correct` / `.is-wrong` | Checks the answer in the browser, marks the challenge as solved, shoots confetti and sends a `code013:solved` event. See section 5. |
-| `Widget` | `.widget`, `.widget__title`, `.widget__output` + `.is-correct` / `.is-wrong` | The dashed "try it yourself" box of an interactive challenge. In challenge Markdown, write its HTML by hand (see GUIDE.md §5). |
+| `Widget` | `.widget`, `.widget__title`, `.widget__output` + `.is-correct` / `.is-wrong` | The dashed "try it yourself" box of an interactive challenge. In challenge Markdown, write its HTML by hand (see GUIDE.md §5). Scripts report a result with `code013.solve(widget, ok, text)`. Becoming `.is-correct` fires confetti, unless the widget has `data-confetti="off"`. |
 | — | `.field`, `.field__label`, `.field__input`, `.field-row` | A label above a text field, and a row of fields with a button. Used inside widgets. |
 | — | `.range` | A slider in the theme's purple. |
 
@@ -165,7 +196,7 @@ Use the Astro components. The HTML they output is what kids will see in the sour
   - Inline styles inside a challenge's Markdown are fine.
   - A challenge's scripts go in its own folder and are listed in `scripts:`. They are published unchanged at `/js/challenges/<folder>/<file>`.
   - Challenge scripts are language-neutral: visible texts come from `data-*` attributes in `nl.md` and `en.md`. Only the secret may live in the script.
-  - Other site scripts go in `public/js/` and are loaded with `<script is:inline src="/js/…">`, so they are served exactly as written.
+  - Other site scripts go in `public/js/` and are loaded with `<script is:inline src={asset('js/…')}>`, so they are served exactly as written.
 - **Never put real secrets** (passwords or keys of real systems) in a site. Everything in it is public.
 - **No tracking or accounts.** Progress is kept in `localStorage` only.
 
@@ -175,6 +206,9 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 
 - **Default:** plain JS. Use the challenge folder for challenge scripts, and `public/js/` for site scripts. Both are served as written.
 - **Widgets:** build interactive parts from `.widget`, `.field`, `.range`, `.button` and `.widget__output`. The example is `03-geheime-code`.
+- **Results and confetti:** every success gets confetti: the answer form, and every widget that becomes `.is-correct` (a `MutationObserver` in `code013.js` watches them). Scripts should use `window.code013.solve(widget, ok, text)`. Other helpers: `code013.celebrate(element)`, `code013.sha256(text)`, `code013.normalise(text)`. The answer form sends `code013:solved`; `solve()` sends `code013:widget-solved`.
+- **Paths:** never hard-code a path that starts with `/`. Use `getRelativeLocaleUrl()` for pages and `asset()` from `src/lib/paths.ts` for files in `public/`. Then `BASE_PATH=/sub-folder/ npm run build` works, and the output check enforces it.
+- **Stored data:** `localStorage` keys are `theme`, `season` and `solved:<folder>`. In a sub-folder they get the base path in front, e.g. `/advent/solved:01-broncode`.
 - **Richer interactivity** (a drag-and-drop puzzle, an editor) can use an Astro island:
   - Set it up with `npx astro add react` (or svelte), then `<MyPuzzle client:visible />`.
   - Islands output bundled JS, so keep them to the parts that really need them, and mention it in the site's README.
@@ -187,8 +221,9 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 - **Focus:** every interactive element has a visible focus ring (`:focus-visible`, 3px). Never remove it.
 - **Images:** every image needs `alt`. Use `alt=""` for decoration.
 - **Headings:** use one `h1` per page (the `Banner` title), then `h2`, then `h3`.
-- **Status:** never rely on colour alone. Solved tiles also say "Opgelost ✓", and feedback is written out in words.
-- **Motion:** respect `prefers-reduced-motion`; the CSS already does.
+- **Status:** never rely on colour alone. Solved tiles also say "Opgelost ✓" and show a big check mark, locked links say "Op slot", and feedback is written out in words.
+- **Motion:** respect `prefers-reduced-motion`; the CSS already does, and there's no confetti then.
+- **Decoration:** season decorations are CSS pseudo-elements with empty alt text (`content: "🎁" / ""`), so screen readers skip them.
 
 ---
 

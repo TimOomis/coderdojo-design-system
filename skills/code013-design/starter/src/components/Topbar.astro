@@ -3,6 +3,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import LanguageToggle from './LanguageToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import SeasonPicker from './SeasonPicker.astro';
 import { getLang, useTranslations, links } from '../i18n/ui';
 
 const lang = getLang(Astro.currentLocale);
@@ -25,6 +26,7 @@ const isHome = Astro.url.pathname === home;
     <div class="topbar__tools">
       <LanguageToggle />
       <ThemeToggle />
+      <SeasonPicker />
     </div>
   </div>
 </header>

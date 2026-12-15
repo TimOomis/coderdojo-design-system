@@ -5,7 +5,9 @@ The design system for static websites that extend [code013.nl](https://code013.n
 - **Light and dark** themes with code013.nl's purple (`#642580`).
 - **Dutch and English** (`/` and `/en/`), handled at build time.
 - **Astro starter** whose output is readable HTML, because kids read the page source.
-- **Challenge components:** tile grid, hints, answer form with confetti, progress bar and interactive widgets.
+- **Challenge components:** tile grid, hints, answer form, previous/next navigation, progress bar and interactive widgets. Every success gets confetti.
+- **Seasonal themes:** Sinterklaas, Christmas, carnival and King's Day, switched on by date or picked from the palette menu, with themed confetti.
+- **Deploy anywhere:** at a domain root or in a sub-folder, with a ready GitHub Pages workflow.
 - **Six example challenges** (view source, CSS, Caesar cipher, login script, console, disabled button), one folder each.
 
 ## Install the skill

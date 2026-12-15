@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+// The site's base path, e.g. "/my-site/" on GitHub Pages (see astro.config.mjs).
+const BASE = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 
 async function htmlFiles(dir) {
   const out = [];
@@ -26,6 +28,12 @@ for (const file of files) {
   if (/<script[^>]+src="\/_astro\//.test(html)) problems.push(`${rel}: bundled script found (put JS in public/js/ and load it with <script is:inline src="...">)`);
   if (/<link[^>]+href="\/_astro\/[^"]+\.css"/.test(html)) problems.push(`${rel}: bundled CSS found (only /css/code013.css is allowed)`);
   if (!html.includes('/css/code013.css')) problems.push(`${rel}: does not link /css/code013.css`);
+  // In a sub-folder every local link must start with the base path (use asset() or getRelativeLocaleUrl()).
+  if (BASE !== '/') {
+    for (const [, path] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+      if (!path.startsWith(BASE)) problems.push(`${rel}: "${path}" ignores the base path ${BASE} (use asset() or getRelativeLocaleUrl())`);
+    }
+  }
   if (!/<html[^>]+lang="(nl|en)"/.test(html)) problems.push(`${rel}: <html> has no lang="nl" or lang="en"`);
   // SVG path data is long by nature, so those lines don't count.
   const lines = html.split('\n').filter((l) => !/^\s*(<path|d=")/.test(l));

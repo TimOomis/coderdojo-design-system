@@ -15,7 +15,10 @@ import Difficulty from '../components/Difficulty.astro';
 import Hint from '../components/Hint.astro';
 import AnswerForm from '../components/AnswerForm.astro';
 import Widget from '../components/Widget.astro';
-import { getLang, useTranslations } from '../i18n/ui';
+import ChallengeNav from '../components/ChallengeNav.astro';
+import { getLang, useTranslations, type UiKey } from '../i18n/ui';
+import { seasons } from '../seasons';
+import { asset } from '../lib/paths';
 
 const t = useTranslations(getLang(Astro.currentLocale));
 
@@ -169,14 +172,53 @@ const swatches = [
         </div>
         <p class="cluster">
           <button class="button button--primary" type="button" data-show>{t('sg.widget.button')}</button>
-          <button class="button button--outline" type="button" data-confetti>{t('sg.widget.confetti')}</button>
+          <button class="button button--outline" type="button" data-celebrate>{t('sg.widget.confetti')}</button>
         </p>
         <p class="widget__output" aria-live="polite"></p>
       </Widget>
     </div>
   </section>
 
+  <section class="section">
+    <div class="container prose">
+      <h2>{t('sg.nav')}</h2>
+      <p>{t('sg.nav.intro')}</p>
+      <ChallengeNav
+        previous={{ number: 1, title: t('sg.nav.previous'), href: '#' }}
+        next={{ number: 3, title: t('sg.nav.next'), href: '#', opensOn: '2099-01-01' }}
+        overview="#"
+      />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('sg.seasons')}</h2>
+      <p class="section__intro">{t('sg.seasons.intro')}</p>
+      <div class="grid">
+        {
+          seasons.map((season) => (
+            <div class="card" data-season={season.id} data-season-preview>
+              <div class="banner banner--small">
+                <div class="container">
+                  <h3 class="banner__title">{t(`season.${season.id}` as UiKey)}</h3>
+                  <p class="banner__lead">{t('sg.seasons.lead')}</p>
+                </div>
+              </div>
+              <div class="card__body cluster">
+                <button class="button button--primary" type="button" data-celebrate>
+                  {t('sg.seasons.confetti')}
+                </button>
+                <span class="label">{t('sg.label-2')}</span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
   <CallToAction />
 
-  <script is:inline src="/js/styleguide.js" slot="scripts"></script>
+  <script is:inline src={asset('js/styleguide.js')} slot="scripts"></script>
 </BaseLayout>
