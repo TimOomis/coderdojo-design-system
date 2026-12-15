@@ -144,8 +144,8 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 
 | Component | Class | Notes |
 | --- | --- | --- |
-| `ChallengeTile` | `.challenge-tile` + `--open`, `--solved`, `--locked` | A numbered square that goes in `<ul class="challenge-grid">`. The solved and locked states are set by `code013.js` (from localStorage and `opensOn`). A solved tile is green with a big ✓. |
-| `ChallengeNav` | `.challenge-nav`, `.challenge-nav__link` + `--previous`, `--next`, `--ready`, `--locked`; `.challenge-nav__overview` | Previous / all challenges / next, under every challenge page. Props: `previous`, `next` (each `{ number, title, href, opensOn? }`) and `overview`. `code013.js` locks a link whose `opensOn` is in the future and lights up the next link after a right answer. |
+| `ChallengeTile` | `.challenge-tile` + `--open`, `--solved`, `--locked` | A numbered square that goes in `<ul class="challenge-grid">`. The solved and locked states are set by `code013.js` (from localStorage and `opensOn`). A solved tile is green with a big ✓; a locked tile says when it opens ("Opent 24 dec"). Dates are written out with `formatDate()` from `src/lib/dates.ts`. |
+| `ChallengeNav` | `.challenge-nav`, `.challenge-nav__link` + `--previous`, `--next`, `--ready`, `--locked`; `.challenge-nav__overview` | Previous / all challenges / next, under every challenge page. Props: `previous`, `next` (each `{ number, title, href, opensOn? }`) and `overview`. `code013.js` locks a link whose `opensOn` is in the future (it then shows the opening date) and lights up the next link after a right answer. |
 | `Progress` | `.progress` | Shows "3 of 10 solved". The JS fills in the count. |
 | `Difficulty` | `.difficulty` | ●○○ easy, ●●○ medium, ●●● hard. |
 | `Hint` | `.hint` | A `<details>` element that works without JS. Order hints from a small nudge to almost the answer. |
@@ -221,7 +221,7 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 - **Focus:** every interactive element has a visible focus ring (`:focus-visible`, 3px). Never remove it.
 - **Images:** every image needs `alt`. Use `alt=""` for decoration.
 - **Headings:** use one `h1` per page (the `Banner` title), then `h2`, then `h3`.
-- **Status:** never rely on colour alone. Solved tiles also say "Opgelost ✓" and show a big check mark, locked links say "Op slot", and feedback is written out in words.
+- **Status:** never rely on colour alone. Solved tiles also say "Opgelost ✓" and show a big check mark, locked tiles and links say when they open, and feedback is written out in words.
 - **Motion:** respect `prefers-reduced-motion`; the CSS already does, and there's no confetti then.
 - **Decoration:** season decorations are CSS pseudo-elements with empty alt text (`content: "🎁" / ""`), so screen readers skip them.
 

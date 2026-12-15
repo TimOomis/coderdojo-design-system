@@ -5,7 +5,6 @@ summary: Eén klik en je hebt het antwoord. Als die knop het maar deed...
 difficulty: hard
 answer: f803847354cc39c1c1e15ffec7f4c272aa67fb019ecc82a5bde161b4f8e31961
 answerCheck: sha256
-opensOn: 2026-12-24
 scripts:
   - knop.js
 hints:

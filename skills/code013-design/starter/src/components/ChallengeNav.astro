@@ -3,6 +3,7 @@
 // /js/code013.js locks a link whose challenge hasn't opened yet (opensOn), and makes the
 // next link light up once the answer on this page is correct.
 import { getLang, useTranslations } from '../i18n/ui';
+import { formatDate } from '../lib/dates';
 
 interface Link {
   number: number;
@@ -20,7 +21,11 @@ interface Props {
 }
 
 const { previous, next, overview } = Astro.props;
-const t = useTranslations(getLang(Astro.currentLocale));
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+// A locked link says when the challenge opens, e.g. "Opent 24 december 2026"
+const lockedText = (link: Link) =>
+  link.opensOn ? t('tile.opens').replace('{date}', formatDate(lang, link.opensOn)) : t('tile.locked');
 ---
 
 <nav class="challenge-nav" aria-label={t('challenge.nav')}>
@@ -30,7 +35,7 @@ const t = useTranslations(getLang(Astro.currentLocale));
         <a class="challenge-nav__link challenge-nav__link--previous" href={previous.href} rel="prev" data-opens-on={previous.opensOn}>
           <span class="challenge-nav__direction">{t('challenge.previous')}</span>
           <span class="challenge-nav__title">{previous.number}. {previous.title}</span>
-          <span class="challenge-nav__locked">{t('tile.locked')}</span>
+          <span class="challenge-nav__locked">{lockedText(previous)}</span>
         </a>
       )
     }
@@ -42,7 +47,7 @@ const t = useTranslations(getLang(Astro.currentLocale));
         <a class="challenge-nav__link challenge-nav__link--next" href={next.href} rel="next" data-opens-on={next.opensOn} data-challenge-next>
           <span class="challenge-nav__direction">{t('challenge.next')}</span>
           <span class="challenge-nav__title">{next.number}. {next.title}</span>
-          <span class="challenge-nav__locked">{t('tile.locked')}</span>
+          <span class="challenge-nav__locked">{lockedText(next)}</span>
         </a>
       )
     }

@@ -5,7 +5,6 @@ summary: One click and you have the answer. If only that button worked...
 difficulty: hard
 answer: fd5b396c4c1877ab875884fa183f469f87bcc136bf2cc76a4c97c4c7cd48a7b8
 answerCheck: sha256
-opensOn: 2026-12-24
 scripts:
   - knop.js
 hints:

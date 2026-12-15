@@ -1,5 +1,5 @@
 /*
- * code013.js v1.2.0
+ * code013.js v1.3.0
  * Small helpers for code013 challenge sites.
  *   1. Theme toggle (light/dark) and the season menu, remembered in localStorage
  *   2. Confetti: celebrate() uses canvas-confetti (/js/vendor/canvas-confetti.js) if it's loaded,
@@ -243,6 +243,11 @@
 
   document.querySelectorAll(".challenge-nav__link").forEach(function (link) {
     lockIfClosed(link, "challenge-nav__link--locked");
+  });
+
+  // On a challenge page that hasn't opened yet: show the "opens on ..." notice.
+  document.querySelectorAll("[data-opens-notice]").forEach(function (notice) {
+    if (notice.dataset.opensOn > today) notice.hidden = false;
   });
 
   // After a correct answer, the link to the next challenge lights up (unless it's locked).

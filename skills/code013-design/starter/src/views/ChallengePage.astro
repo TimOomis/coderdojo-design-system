@@ -1,6 +1,7 @@
 ---
 // One challenge: banner, story (with an optional widget), answer form, hints and
-// links to the previous and next challenge.
+// links to the previous and next challenge. Before its opensOn date, a notice says when it opens
+// (shown by /js/code013.js; the page itself still works, so curious kids can peek).
 // Scripts listed in the challenge's `scripts:` field live in the challenge's own folder
 // and are served unchanged at /js/challenges/<slug>/<file> (see src/pages/js/challenges/).
 // Used by src/pages/[challenge].astro (NL) and src/pages/en/[challenge].astro (EN).
@@ -12,6 +13,8 @@ import Difficulty from '../components/Difficulty.astro';
 import Hint from '../components/Hint.astro';
 import AnswerForm from '../components/AnswerForm.astro';
 import ChallengeNav from '../components/ChallengeNav.astro';
+import Notice from '../components/Notice.astro';
+import { formatDate } from '../lib/dates';
 import { getLang, useTranslations } from '../i18n/ui';
 import { slugOf, scriptUrl, getNeighbours, type Challenge } from '../lib/challenges';
 
@@ -22,7 +25,7 @@ const { entry } = Astro.props;
 const lang = getLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const { Content } = await render(entry);
-const { number, title, summary, difficulty, answer, answerCheck, hints, scripts } = entry.data;
+const { number, title, summary, difficulty, answer, answerCheck, hints, scripts, opensOn } = entry.data;
 const { previous, next } = await getNeighbours(lang, entry);
 ---
 
@@ -31,6 +34,15 @@ const { previous, next } = await getNeighbours(lang, entry);
 
   <section class="section">
     <div class="container prose">
+      {
+        opensOn && (
+          <div data-opens-notice data-opens-on={opensOn} hidden>
+            <Notice type="warning" title={t('challenge.opens.title')}>
+              <p>{t('challenge.opens.text').replace('{date}', formatDate(lang, opensOn))}</p>
+            </Notice>
+          </div>
+        )
+      }
       <p><Difficulty level={difficulty} /></p>
       <Content />
 

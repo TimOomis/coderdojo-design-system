@@ -194,7 +194,7 @@ src/content/challenges/
 | `answer` | yes | The answer itself (`plain`) or its SHA-256 hash (`sha256`). |
 | `answerCheck` | no | `sha256` (default) or `plain`. |
 | `hints` | no | A list of hints, from a small nudge to almost the answer. They may contain HTML such as `<kbd>`, `<code>` and `<strong>`. |
-| `opensOn` | no | A date like `2026-12-24`. Before that date the tile shows as locked ("Op slot"), advent-calendar style. |
+| `opensOn` | no | A date like `2026-12-24`. Before that date the tile is locked and says when it opens ("Opent 24 dec"), advent-calendar style. The challenge page shows a "Nog even geduld!" notice with the date. |
 | `scripts` | no | Script files in this folder to load on the page, e.g. `[caesar.js]`. |
 
 ### Example `nl.md`
@@ -339,7 +339,8 @@ Challenge scripts can also use these helpers:
 | `03-geheime-code` | Caesar cipher | Slider widget decodes `data-message` |
 | `04-inlogscherm` | Client-side checks aren't safe | Password in `inloggen.js` |
 | `05-de-console` | DevTools console | `console.log` clues and a `geheim()` function |
-| `06-uitgeschakelde-knop` | Inspect / edit HTML | Remove `disabled` from a button; locked until 24 December |
+| `06-uitgeschakelde-knop` | Inspect / edit HTML | Remove `disabled` from a button |
+| `07-koekjestrommel` | Cookies, DevTools storage | `koekjes.js` stores the answer in a cookie; locked until 24 December (`opensOn`) |
 
 ---
 
@@ -368,7 +369,7 @@ The home page (`src/views/OverviewPage.astro`) shows every challenge as a number
 | --- | --- |
 | **Start** (purple, or the season's colours) | Default |
 | **Opgelost ✓** (green, with a big check mark) | `localStorage["solved:<folder name>"]` is set; this happens when the answer form gets a right answer |
-| **Op slot** (grey) | `opensOn` is after today. The page itself still works, so a clever kid can open it by URL. |
+| **Opent 24 dec** (grey) | `opensOn` is after today. The page itself still works, so a clever kid can open it by URL; it then shows a notice with the opening date. |
 
 There are no accounts or servers: progress stays in the visitor's own browser. To reset it, clear the site data in the browser, or run `localStorage.clear()` in the console. A site in a sub-folder (§9) puts its base path in front of every key, e.g. `/advent/solved:01-broncode`, so two sites on one `github.io` domain don't share progress.
 
@@ -376,7 +377,7 @@ There are no accounts or servers: progress stays in the visitor's own browser. T
 
 Under every challenge, `ChallengeNav` links to the previous challenge, the overview and the next challenge (by `number`, in the same language). You don't have to do anything for it.
 
-- A challenge whose `opensOn` is still in the future is shown as **locked**, just like its tile.
+- A challenge whose `opensOn` is still in the future is shown as **locked**, with its opening date, just like its tile.
 - After a right answer, the link to the next challenge **lights up** in the accent colour.
 
 ---
