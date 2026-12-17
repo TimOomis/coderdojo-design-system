@@ -157,8 +157,8 @@ Import a component at the top of a view (`import Card from '../components/Card.a
 <CallToAction />
 
 <!-- Challenge parts -->
-<Difficulty level="medium" />
-<Hint title="Hint 1"><p>…</p></Hint>
+<Difficulty level={2} />
+<Hint title="Hint 1" unlockAfter={3}><p>…</p></Hint>
 <Widget title="Probeer het zelf" id="my-widget">…</Widget>
 <ChallengeNav previous={{ number: 1, title: '…', href: '…' }} next={{ number: 3, title: '…', href: '…', opensOn: '2026-12-24' }} overview="…" />
 ```
@@ -190,10 +190,10 @@ src/content/challenges/
 | `number` | yes | Position in the overview grid: 1, 2, 3… Use the same number in `nl.md` and `en.md`. |
 | `title` | yes | Short title, shown on the tile and in the banner. |
 | `summary` | yes | One sentence, shown under the title in the banner. |
-| `difficulty` | yes | `easy`, `medium` or `hard` (shown as ●○○, ●●○, ●●●). |
+| `difficulty` | yes | `1` to `5`, shown as ★☆☆☆☆ to ★★★★★ with a word (Starter … Expert). See the scale below. |
 | `answer` | yes | The answer itself (`plain`) or its SHA-256 hash (`sha256`). |
 | `answerCheck` | no | `sha256` (default) or `plain`. |
-| `hints` | no | A list of hints, from a small nudge to almost the answer. They may contain HTML such as `<kbd>`, `<code>` and `<strong>`. |
+| `hints` | no | Three hints, from a small nudge to almost the answer. They stay locked until the player has given a few different wrong answers (§5, "Locked hints"). They may contain HTML such as `<kbd>`, `<code>` and `<strong>`. |
 | `opensOn` | no | A date like `2026-12-24`. Before that date the tile is locked and says when it opens ("Opent 24 dec"), advent-calendar style. The challenge page shows a "Nog even geduld!" notice with the date. |
 | `scripts` | no | Script files in this folder to load on the page, e.g. `[caesar.js]`. |
 
@@ -202,16 +202,18 @@ src/content/challenges/
 ```markdown
 ---
 number: 7
-title: Verstopt plaatje
-summary: Op deze pagina staat een plaatje dat je niet ziet.
-difficulty: easy
+title: Fotoalbum
+summary: Er hoort hier een foto te staan.
+difficulty: 2
 answer: <hash>   # paste the output of: npm run hash -- "pinguin"
 hints:
-  - Kijk in de broncode naar <code>&lt;img&gt;</code>.
+  - Een plaatje dat niet laadt, laat soms toch iets achter.
+  - Kijk in de paginabron naar de <code>&lt;img&gt;</code>-tag.
   - Wat staat er in het <code>alt</code>-attribuut?
 ---
 
-The story, in Markdown. **Bold**, `code` and lists all work.
+The story, in Markdown: the situation and the puzzle, not how to solve it.
+**Bold**, `code` and lists all work.
 
 <!-- HTML comments end up in the page source: a nice place for clues. -->
 ```
@@ -226,12 +228,40 @@ The story, in Markdown. **Bold**, `code` and lists all work.
 - Use **`plain`** only when finding the answer in the source *is* the puzzle.
 - If the answer is a word, translate it and hash each language separately. A name like "julius" can stay the same in both.
 
-### Good challenges
+### Difficulty
 
-- **Story:** tell a short story ("Iemand heeft…"), then ask the question.
-- **Hints:** give 2–3, so every kid can finish. The last one should almost give the answer away.
+| Level | Word (NL / EN) | Means |
+| --- | --- | --- |
+| 1 ★☆☆☆☆ | Starter | One step, and the story points at the right place. A first challenge. |
+| 2 ★★☆☆☆ | Makkelijk / Easy | One step, but you have to think of the trick yourself. |
+| 3 ★★★☆☆ | Gemiddeld / Medium | You have to recognise the method (which cipher? which tool?) before you can use it. |
+| 4 ★★★★☆ | Pittig / Tricky | Two steps, or one long careful one (a Vigenère key, a program to trace by hand). |
+| 5 ★★★★★ | Expert | Several steps with nothing pointing the way. Use rarely; most sites top out at 4. |
+
+Kids aged 7 to 17 can handle real puzzles. Rise slowly, but don't keep everything at 1 and 2.
+
+### Writing good challenges
+
+- **The story shows the puzzle, not the method.** Tell the situation ("Iemand heeft…"), show the coded text or the strange page, and ask the question. Never explain the cipher or name the tool in the story, the title or the summary: "Geheime code" is fine, "Caesar-code" gives it away. That's what the hints are for.
+- **Three hints**, in this order:
+  1. a nudge: where to look, or what kind of thing it is;
+  2. the method: the name of the trick, or the tool and how to open it;
+  3. almost the answer: the key, the first letters, or the exact command.
+
+  Hints unlock after wrong answers, so the first one may still be quite vague.
+- **Neutral names.** Titles, summaries and folder names (the URL) don't give away the trick or the answer.
+- **Reusable answers.** Pick answers that aren't tied to one event, e.g. winter words rather than Christmas words, so challenges can come back another year.
+- **Check every puzzle.** Decode each cipher and run each program yourself (or with a small script) before you publish. One wrong letter makes a challenge unsolvable.
 - **Tone:** use "je/jij", keep it encouraging, and never say "makkelijk" about a task.
-- **Order:** go from easy to hard. Each challenge can teach one new trick (view source, CSS, the console, inspect, …).
+- **Order:** go from easy to hard. Each challenge can teach one new trick (view source, CSS, the console, inspect, a cipher, an encoding, …).
+
+### Decoder widgets
+
+A widget may do the **boring part**, never the **trick** itself:
+
+- **Fine:** a lookup table (Morse), a Vigenère helper that still needs the key, a hash checker that needs the right candidate, a grid to draw on.
+- **Not fine:** a base64, hex or Caesar decoder above level 1. Recognising the encoding and finding a way to decode it *is* the challenge. Kids can use their own tools or the console (`atob()`).
+- The slider in `03-geheime-code` is a level-1 exception: it teaches what a widget is.
 
 ---
 
@@ -315,13 +345,27 @@ The challenge page loads it after `code013.js`. The route in `src/pages/js/chall
 
 ### Reacting to a solved challenge
 
-`code013.js` sends a `code013:solved` event when the answer form gets a right answer:
+`code013.js` sends a `code013:solved` event when the answer form gets a right answer, and `code013:wrong` when it gets a wrong one:
 
 ```js
 document.addEventListener("code013:solved", function (event) {
   console.log("Solved:", event.detail.challenge);   // e.g. "03-geheime-code"
 });
+document.addEventListener("code013:wrong", function (event) {
+  console.log("Wrong:", event.detail.challenge, event.detail.answer);   // answer is trimmed and lowercased
+});
 ```
+
+### Locked hints
+
+On a challenge page, hint 1 opens after 3 **different** wrong answers, hint 2 after 6 and hint 3 after 9. That way kids try first, and nobody gets stuck for good.
+
+- `public/js/hints.js` listens for `code013:wrong`, remembers the different wrong answers in `localStorage` (`wrong:<folder>`), and unlocks each `<details class="hint" data-unlock-after="n">` once there are `n`. The same wrong answer twice counts once. A reload keeps the count.
+- When the challenge is solved, every hint opens.
+- A locked hint says "🔒 nog op slot" (`hint.locked`). The page never says how many wrong answers are still needed, so kids don't just type rubbish.
+- The step size is `HINT_STEP` in `src/views/ChallengePage.astro`.
+- Without JavaScript, hints aren't locked: they simply open.
+- On your own page, wrap the hints in `<div data-hints data-challenge="<folder>" data-locked-text={t('hint.locked')}>`, give each `<Hint unlockAfter={n}>`, and load `asset('js/hints.js')`.
 
 Challenge scripts can also use these helpers:
 
@@ -336,7 +380,7 @@ Challenge scripts can also use these helpers:
 | --- | --- | --- |
 | `01-broncode` | View source | Answer in an HTML comment |
 | `02-onzichtbaar` | CSS hides things | Answer in `color: transparent` text |
-| `03-geheime-code` | Caesar cipher | Slider widget decodes `data-message` |
+| `03-geheime-code` | Caesar cipher | Slider widget decodes `data-message` (a level-1 exception to the decoder rule) |
 | `04-inlogscherm` | Client-side checks aren't safe | Password in `inloggen.js` |
 | `05-de-console` | DevTools console | `console.log` clues and a `geheim()` function |
 | `06-uitgeschakelde-knop` | Inspect / edit HTML | Remove `disabled` from a button |
@@ -439,11 +483,30 @@ With `BASE_PATH` set, the output check fails on any `href="/…"` or `src="/…"
 
 ### GitHub Pages
 
-The starter has a ready workflow: `.github/workflows/deploy.yml`. It builds and publishes the site on every push to `main`, and passes the right `BASE_PATH` itself.
+The starter has a ready workflow: `.github/workflows/deploy.yml`. It builds and publishes the site on every push to `main`, and passes the right `BASE_PATH` itself. You can also start it by hand from the Actions tab (**Run workflow**).
 
-1. Push the site to its own GitHub repository.
-2. In the repository: **Settings → Pages → Source: GitHub Actions**.
-3. Optional: **Settings → Pages → Custom domain**, e.g. `advent.code013.nl`, plus a `CNAME` DNS record pointing at `<user>.github.io`. The workflow then builds for the root of that domain.
+The workflow can't switch Pages on by itself. Do this once per repository:
+
+1. **Push the site to its own GitHub repository.** A private repository needs a paid plan for Pages (see "Private repositories" below).
+2. **Switch Pages on, before the first push or merge to `main`:** Settings → Pages → Build and deployment → Source: **GitHub Actions**. Leave the other settings alone; there's no branch to pick.
+3. **Push or merge to `main`.** Follow the run in the Actions tab under "Deploy to GitHub Pages". The `deploy` job shows the address when it's done.
+4. **Open the site** at `https://<user>.github.io/<repo>/`. The address is also on Settings → Pages. The first deploy can take a minute to show up.
+5. **Optional, a custom domain:** Settings → Pages → Custom domain, e.g. `advent.code013.nl`, plus a `CNAME` DNS record pointing at `<user>.github.io`. The workflow then builds for the root of that domain. Tick **Enforce HTTPS** once GitHub offers it.
+
+**Good to know:**
+
+- **HTTPS is required.** The answer check uses `crypto.subtle`, which browsers only allow over https (or on `localhost`). GitHub Pages addresses are always https.
+- **Only `main` deploys.** GitHub creates a `github-pages` environment that only lets the default branch deploy. To deploy from another branch, add it under Settings → Environments → github-pages → Deployment branches, and to the `on: push` list in the workflow.
+
+**When it goes wrong:**
+
+| What you see | Cause and fix |
+| --- | --- |
+| The `build` job fails at "Configure Pages" ("Get Pages site failed") | Pages isn't switched on yet. Do step 2, then Actions → the failed run → **Re-run jobs**. |
+| The `deploy` job is refused ("not allowed to deploy to github-pages") | You pushed a branch other than `main`. See "Only `main` deploys" above. |
+| 404 right after the first deploy | Wait a minute and reload. Check the address: it ends in `/<repo>/`. |
+| The page shows, but without styles, or links go to the wrong place | A hard-coded `/…` path. Run `BASE_PATH=/<repo>/ npm run build` locally: the output check shows where. |
+| The answer form does nothing | The page isn't served over https. Tick Enforce HTTPS. |
 
 ### Private repositories
 
@@ -457,6 +520,6 @@ The starter has a ready workflow: `.github/workflows/deploy.yml`. It builds and 
 ## 10. Updating a site to a newer design-system version
 
 1. Compare the version comment at the top of `public/css/code013.css` in the site with the one in this design system's `starter/`.
-2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/season.js`, `public/js/vendor/` and any changed `src/components/*.astro` and `src/lib/*.ts`. Keep the site's own `src/seasons.ts`, unless the design system added a season you want.
+2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/season.js`, `public/js/hints.js`, `public/js/vendor/` and any changed `src/components/*.astro` and `src/lib/*.ts`. Keep the site's own `src/seasons.ts`, unless the design system added a season you want.
 3. Check the changelog in the repository's commits for anything else, such as a new front matter field.
 4. Run `npm run build` and look at `/styleguide/`.

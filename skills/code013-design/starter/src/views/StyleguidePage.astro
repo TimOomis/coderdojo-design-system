@@ -144,15 +144,21 @@ const swatches = [
   <section class="section">
     <div class="container prose">
       <h2>{t('sg.parts')}</h2>
-      <p><Difficulty level="easy" /> · <Difficulty level="medium" /> · <Difficulty level="hard" /></p>
-      <Hint title={`${t('challenge.hint')} 1`}>
-        <p>{t('sg.hint-1')}</p>
-      </Hint>
-      <Hint title={`${t('challenge.hint')} 2`}>
-        <p>{t('sg.hint-2')}</p>
-      </Hint>
+      <ul>
+        {([1, 2, 3, 4, 5] as const).map((level) => (
+          <li><Difficulty level={level} /></li>
+        ))}
+      </ul>
       <AnswerForm challenge="styleguide" answer="test" check="plain" />
       <p class="text-muted">{t('sg.answer-try')}</p>
+      <div data-hints data-challenge="styleguide" data-locked-text={t('hint.locked')}>
+        <Hint title={`${t('challenge.hint')} 1`}>
+          <p>{t('sg.hint-1')}</p>
+        </Hint>
+        <Hint title={`${t('challenge.hint')} 2`} unlockAfter={3}>
+          <p>{t('sg.hint-2')}</p>
+        </Hint>
+      </div>
     </div>
   </section>
 
@@ -220,5 +226,6 @@ const swatches = [
 
   <CallToAction />
 
+  <script is:inline src={asset('js/hints.js')} slot="scripts"></script>
   <script is:inline src={asset('js/styleguide.js')} slot="scripts"></script>
 </BaseLayout>

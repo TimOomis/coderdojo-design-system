@@ -1,5 +1,5 @@
 /*
- * code013.css v1.3.0
+ * code013.css v1.4.0
  * The design system for CoderDojo Tilburg challenge sites, matching https://code013.nl/.
  * Docs: DESIGN.md in the code013 design-system folder.
  *
@@ -1026,7 +1026,7 @@ a.challenge-tile:hover {
   }
 }
 
-/* --- Difficulty: 1 to 3 filled dots plus a word --- */
+/* --- Difficulty: 1 to 5 filled stars plus a word --- */
 .difficulty {
   display: inline-flex;
   align-items: center;
@@ -1035,8 +1035,8 @@ a.challenge-tile:hover {
   font-weight: 600;
   color: var(--color-text-muted);
 }
-.difficulty__dots {
-  letter-spacing: 0.15em;
+.difficulty__stars {
+  letter-spacing: 0.1em;
   color: var(--color-link);
 }
 
@@ -1057,6 +1057,17 @@ a.challenge-tile:hover {
 }
 .hint__body {
   padding: var(--space-3);
+}
+/* Locked hint (see public/js/hints.js): opens after a few different wrong answers */
+.hint__status {
+  margin-left: var(--space-2);
+  font-size: var(--size-small);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.hint[data-locked] > summary {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 .hint__body > :last-child {
   margin-bottom: 0;

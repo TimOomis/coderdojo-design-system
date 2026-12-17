@@ -1,23 +1,20 @@
 ---
 number: 3
 title: Secret code
-summary: Julius Caesar hid his messages with a clever trick. Can you crack it?
-difficulty: easy
+summary: An old message, in letters that make no sense.
+difficulty: 1
 answer: 124c279931d346a69cb12bcd88d406db1d90613180b9b0fb31acd2468b9cd10a
 answerCheck: sha256
 scripts:
   - caesar.js
 hints:
+  - The letters aren't random. Every letter was moved the same number of places along the alphabet.
   - Move the slider slowly and watch for the moment the text turns into real words.
-  - With a shift of 1, <code>b</code> becomes <code>a</code>. How many places was each letter moved?
   - The right number is between 5 and 10.
 ---
 
-More than 2000 years ago, the Roman emperor **Julius Caesar** sent secret messages to his
-generals. He moved every letter a few places along the alphabet. With 3 places, `a` becomes
-`d`, and `b` becomes `e`.
-
-We encrypted a message the same way. Use the decoder below to find out what it says.
+We found this note in an old Roman box. Something is written on it, but nobody can read it.
+Luckily someone built a machine to go with it.
 
 <div class="widget" id="caesar" data-message="aol huzdly pz qbspbz">
   <p class="widget__title">Decoder</p>

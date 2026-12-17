@@ -147,8 +147,8 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 | `ChallengeTile` | `.challenge-tile` + `--open`, `--solved`, `--locked` | A numbered square that goes in `<ul class="challenge-grid">`. The solved and locked states are set by `code013.js` (from localStorage and `opensOn`). A solved tile is green with a big ✓; a locked tile says when it opens ("Opent 24 dec"). Dates are written out with `formatDate()` from `src/lib/dates.ts`. |
 | `ChallengeNav` | `.challenge-nav`, `.challenge-nav__link` + `--previous`, `--next`, `--ready`, `--locked`; `.challenge-nav__overview` | Previous / all challenges / next, under every challenge page. Props: `previous`, `next` (each `{ number, title, href, opensOn? }`) and `overview`. `code013.js` locks a link whose `opensOn` is in the future (it then shows the opening date) and lights up the next link after a right answer. |
 | `Progress` | `.progress` | Shows "3 of 10 solved". The JS fills in the count. |
-| `Difficulty` | `.difficulty` | ●○○ easy, ●●○ medium, ●●● hard. |
-| `Hint` | `.hint` | A `<details>` element that works without JS. Order hints from a small nudge to almost the answer. |
+| `Difficulty` | `.difficulty` | Level 1 to 5: ★☆☆☆☆ Starter, ★★☆☆☆ Makkelijk, ★★★☆☆ Gemiddeld, ★★★★☆ Pittig, ★★★★★ Expert. |
+| `Hint` | `.hint` + `[data-locked]` | A `<details>` element that works without JS. With `unlockAfter`, `public/js/hints.js` keeps it locked ("🔒 nog op slot") until that many different wrong answers. Give three, from a small nudge to almost the answer. |
 | `AnswerForm` | `.answer-form` + `.is-correct` / `.is-wrong` | Checks the answer in the browser, marks the challenge as solved, shoots confetti and sends a `code013:solved` event. See section 5. |
 | `Widget` | `.widget`, `.widget__title`, `.widget__output` + `.is-correct` / `.is-wrong` | The dashed "try it yourself" box of an interactive challenge. In challenge Markdown, write its HTML by hand (see GUIDE.md §5). Scripts report a result with `code013.solve(widget, ok, text)`. Becoming `.is-correct` fires confetti, unless the widget has `data-confetti="off"`. |
 | — | `.field`, `.field__label`, `.field__input`, `.field-row` | A label above a text field, and a row of fields with a button. Used inside widgets. |
@@ -192,6 +192,7 @@ Use the Astro components. The HTML they output is what kids will see in the sour
   - `answerCheck: plain`: the answer is in `data-answer`. Use this when finding it in the source *is* the challenge.
   - `answerCheck: sha256`: `data-answer` holds a hash, so the answer must be found elsewhere. Make the hash with `npm run hash -- "antwoord"`. Answers are trimmed and lowercased before checking.
 - **Answer per language.** If the answer is a word, translate it and hash each language separately.
+- **The story shows the puzzle, not the method.** The title, summary and story never name the trick; the three hints do, from a nudge to almost the answer. Widgets may do the boring part (a Morse table), never the trick itself (a base64 decoder). See GUIDE.md §4.
 - **Challenge-specific code:**
   - Inline styles inside a challenge's Markdown are fine.
   - A challenge's scripts go in its own folder and are listed in `scripts:`. They are published unchanged at `/js/challenges/<folder>/<file>`.
@@ -206,9 +207,9 @@ Use the Astro components. The HTML they output is what kids will see in the sour
 
 - **Default:** plain JS. Use the challenge folder for challenge scripts, and `public/js/` for site scripts. Both are served as written.
 - **Widgets:** build interactive parts from `.widget`, `.field`, `.range`, `.button` and `.widget__output`. The example is `03-geheime-code`.
-- **Results and confetti:** every success gets confetti: the answer form, and every widget that becomes `.is-correct` (a `MutationObserver` in `code013.js` watches them). Scripts should use `window.code013.solve(widget, ok, text)`. Other helpers: `code013.celebrate(element)`, `code013.sha256(text)`, `code013.normalise(text)`. The answer form sends `code013:solved`; `solve()` sends `code013:widget-solved`.
+- **Results and confetti:** every success gets confetti: the answer form, and every widget that becomes `.is-correct` (a `MutationObserver` in `code013.js` watches them). Scripts should use `window.code013.solve(widget, ok, text)`. Other helpers: `code013.celebrate(element)`, `code013.sha256(text)`, `code013.normalise(text)`. The answer form sends `code013:solved` or `code013:wrong`; `solve()` sends `code013:widget-solved`. `code013.storageKey(name)` gives a `localStorage` key with the base path in front.
 - **Paths:** never hard-code a path that starts with `/`. Use `getRelativeLocaleUrl()` for pages and `asset()` from `src/lib/paths.ts` for files in `public/`. Then `BASE_PATH=/sub-folder/ npm run build` works, and the output check enforces it.
-- **Stored data:** `localStorage` keys are `theme`, `season` and `solved:<folder>`. In a sub-folder they get the base path in front, e.g. `/advent/solved:01-broncode`.
+- **Stored data:** `localStorage` keys are `theme`, `season`, `solved:<folder>` and `wrong:<folder>` (the different wrong answers, for locked hints). In a sub-folder they get the base path in front, e.g. `/advent/solved:01-broncode`.
 - **Richer interactivity** (a drag-and-drop puzzle, an editor) can use an Astro island:
   - Set it up with `npx astro add react` (or svelte), then `<MyPuzzle client:visible />`.
   - Islands output bundled JS, so keep them to the parts that really need them, and mention it in the site's README.
