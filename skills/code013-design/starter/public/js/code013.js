@@ -1,11 +1,11 @@
 /*
- * code013.js v1.3.0
+ * code013.js v1.4.0
  * Small helpers for code013 challenge sites.
  *   1. Theme toggle (light/dark) and the season menu, remembered in localStorage
  *   2. Confetti: celebrate() uses canvas-confetti (/js/vendor/canvas-confetti.js) if it's loaded,
  *      with emoji for the active season
  *   3. Answer forms: check an answer, remember which challenges are solved,
- *      and send a "code013:solved" event
+ *      and send a "code013:solved" event (or "code013:wrong", used by /js/hints.js)
  *   4. Widgets: solve() shows a result; every widget that becomes .is-correct gets confetti
  *   5. Challenge tiles and challenge nav: "solved" and "locked" states, and the progress bar
  * Challenge scripts can use window.code013.solve(), .celebrate() and .sha256().
@@ -168,6 +168,12 @@
           bubbles: true,
           detail: { challenge: form.dataset.challenge }
         }));
+      } else {
+        // /js/hints.js counts the different wrong answers to unlock hints
+        form.dispatchEvent(new CustomEvent("code013:wrong", {
+          bubbles: true,
+          detail: { challenge: form.dataset.challenge, answer: given }
+        }));
       }
     });
   });
@@ -264,6 +270,7 @@
     solve: solve,
     celebrate: celebrate,
     sha256: sha256,
-    normalise: normalise
+    normalise: normalise,
+    storageKey: storageKey
   };
 })();

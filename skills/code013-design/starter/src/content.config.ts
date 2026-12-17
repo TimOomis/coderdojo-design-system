@@ -13,7 +13,8 @@ const challenges = defineCollection({
     title: z.string(),
     /** One sentence for the overview. */
     summary: z.string(),
-    difficulty: z.enum(['easy', 'medium', 'hard']),
+    /** 1 (starter) to 5 (expert), shown as ★☆☆☆☆ to ★★★★★. */
+    difficulty: z.number().int().min(1).max(5),
     /** The answer (plain) or its SHA-256 hash (sha256; make one with: npm run hash -- "answer"). */
     answer: z.string(),
     answerCheck: z.enum(['plain', 'sha256']).default('sha256'),

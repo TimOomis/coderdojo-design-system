@@ -37,7 +37,7 @@ These are the rules for building **CoderDojo Tilburg (code013) static sites**, m
 ## Updating an existing site to a newer design system
 
 1. Compare the version comment at the top of the site's `public/css/code013.css` with the version in `starter/`.
-2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/season.js`, `public/js/vendor/`, `src/lib/` and any changed `src/components/*.astro`. Keep the site's own `src/seasons.ts`.
+2. Copy over `public/css/code013.css`, `public/js/code013.js`, `public/js/season.js`, `public/js/hints.js`, `public/js/vendor/`, `src/lib/` and any changed `src/components/*.astro`. Keep the site's own `src/seasons.ts`.
 3. Run `npm run build` and check `/styleguide/`.
 
 ## Checklist before you say you're done
@@ -50,3 +50,4 @@ These are the rules for building **CoderDojo Tilburg (code013) static sites**, m
 - [ ] You can reach and use everything with the **keyboard**, and a focus ring is visible.
 - [ ] `view-source` is indented and readable, with no `data-astro-cid` and no `/_astro/*.js` for site scripts.
 - [ ] Each challenge can be solved, and both the right and the wrong answer give feedback.
+- [ ] Each challenge has a `difficulty` from 1 to 5 and three hints. Its title, summary and story don't give away the method (GUIDE.md §4, "Writing good challenges").

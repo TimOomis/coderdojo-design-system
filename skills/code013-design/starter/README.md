@@ -14,4 +14,4 @@ npm run hash -- "antwoord"   # SHA-256 hash for a challenge answer
 - Texts: `src/i18n/ui.ts`.
 - Every component in one place: `/styleguide/`.
 - Seasonal themes and their dates: `src/seasons.ts`. Preview one with `?season=kerst`.
-- To deploy, upload the contents of `dist/` to any static host, or push to GitHub and use `.github/workflows/deploy.yml` (Settings → Pages → Source: GitHub Actions). For a sub-folder build, set `BASE_PATH`, e.g. `BASE_PATH=/advent/`.
+- To deploy, upload the contents of `dist/` to any static host, or push to GitHub and use `.github/workflows/deploy.yml`. Before the first push to `main`, set Settings → Pages → Source: **GitHub Actions**. Step by step, with fixes for common problems: `GUIDE.md` §9, "GitHub Pages". For a sub-folder build, set `BASE_PATH`, e.g. `BASE_PATH=/advent/`.

@@ -1,12 +1,16 @@
 ---
 // A hint that opens when you click it. Works without JavaScript (<details>).
+// With unlockAfter, /js/hints.js keeps it locked until that many different wrong answers
+// were given. Without JavaScript the hint simply opens.
 interface Props {
   title: string;
+  /** Optional: number of different wrong answers needed before this hint opens. */
+  unlockAfter?: number;
 }
-const { title } = Astro.props;
+const { title, unlockAfter } = Astro.props;
 ---
 
-<details class="hint">
-  <summary>{title}</summary>
+<details class="hint" data-unlock-after={unlockAfter}>
+  <summary>{title}<span class="hint__status" data-hint-status></span></summary>
   <div class="hint__body"><slot /></div>
 </details>

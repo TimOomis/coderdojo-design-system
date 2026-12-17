@@ -1,5 +1,7 @@
 # Builds the site and publishes it on GitHub Pages after every push to main.
-# One-time setup in the site's repository: Settings → Pages → Source: "GitHub Actions".
+# One-time setup in the site's repository, before the first push to main:
+#   Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Step by step, with fixes for common problems: GUIDE.md §9 "GitHub Pages" in the design system.
 #
 # Address:
 # - Without a custom domain the site lives in a sub-folder (https://<user>.github.io/<repo>/).

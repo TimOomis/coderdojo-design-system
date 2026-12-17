@@ -16,6 +16,7 @@ import ChallengeNav from '../components/ChallengeNav.astro';
 import Notice from '../components/Notice.astro';
 import { formatDate } from '../lib/dates';
 import { getLang, useTranslations } from '../i18n/ui';
+import { asset } from '../lib/paths';
 import { slugOf, scriptUrl, getNeighbours, type Challenge } from '../lib/challenges';
 
 interface Props {
@@ -27,6 +28,8 @@ const t = useTranslations(lang);
 const { Content } = await render(entry);
 const { number, title, summary, difficulty, answer, answerCheck, hints, scripts, opensOn } = entry.data;
 const { previous, next } = await getNeighbours(lang, entry);
+// A new hint unlocks after every HINT_STEP different wrong answers (see /js/hints.js).
+const HINT_STEP = 3;
 ---
 
 <BaseLayout title={`${t('challenge.number')} ${number}: ${title}`} description={summary}>
@@ -48,13 +51,18 @@ const { previous, next } = await getNeighbours(lang, entry);
 
       <AnswerForm challenge={slugOf(entry)} answer={answer} check={answerCheck} />
 
-      {hints.length > 0 && <h2>{t('challenge.hints')}</h2>}
       {
-        hints.map((hint, i) => (
-          <Hint title={`${t('challenge.hint')} ${i + 1}`}>
-            <p set:html={hint} />
-          </Hint>
-        ))
+        hints.length > 0 && (
+          <div data-hints data-challenge={slugOf(entry)} data-locked-text={t('hint.locked')}>
+            <h2>{t('challenge.hints')}</h2>
+            <p>{t('challenge.hints.intro')}</p>
+            {hints.map((hint, i) => (
+              <Hint title={`${t('challenge.hint')} ${i + 1}`} unlockAfter={(i + 1) * HINT_STEP}>
+                <p set:html={hint} />
+              </Hint>
+            ))}
+          </div>
+        )
       }
 
       <ChallengeNav previous={previous} next={next} overview={getRelativeLocaleUrl(lang, '')} />
@@ -62,6 +70,7 @@ const { previous, next } = await getNeighbours(lang, entry);
   </section>
 
   <Fragment slot="scripts">
+    {hints.length > 0 && <script is:inline src={asset('js/hints.js')}></script>}
     {scripts.map((file) => <script is:inline src={scriptUrl(entry, file)}></script>)}
   </Fragment>
 </BaseLayout>

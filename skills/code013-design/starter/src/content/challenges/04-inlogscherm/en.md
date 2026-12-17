@@ -1,22 +1,22 @@
 ---
 number: 4
 title: Login screen
-summary: This secret page has a password. But how secret is it really?
-difficulty: medium
+summary: This secret page has a password. How secret is it really?
+difficulty: 3
 answer: a7ac18a2797a76026356495fb27973fcd478c333e471932651f22845a2b546d8
 answerCheck: sha256
 scripts:
   - inloggen.js
 hints:
-  - The login screen doesn't check your password on a server, but in your own browser.
+  - 'Where is your password actually checked: on a server far away, or right here in your own browser?'
   - A bit of JavaScript does that. Look in the page source to see which script this page loads.
   - Look for <code>inloggen.js</code> in the page source, click that link and read what's inside.
 ---
 
 Someone built a super secret login screen. Only people who know the username and password
-can get in. Or can they?
+can get in.
 
-Log in. The **password** is the answer to this challenge.
+The **password** is the answer to this challenge.
 
 <div class="widget" id="inloggen" data-welcome="Welcome, admin! You're in. Enter the password below as your answer." data-wrong="Access denied. Wrong name or password.">
   <p class="widget__title">Secret page: log in</p>
